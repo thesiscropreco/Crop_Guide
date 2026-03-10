@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "farmtech-397e0"
+  },
+  "targets": {
+    "farmtech-397e0": {
+      "hosting": {
+        "farmer": [
+          "farmtech-farmer"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

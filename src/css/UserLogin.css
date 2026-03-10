@@ -1,0 +1,420 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+:root {
+  --primary-color: #316109;
+  --secondary-color: #f4f7f1;
+  --text-color: #333;
+  --light-gray: #e0e0e0;
+}
+
+body {
+  background-color: var(--secondary-color);
+}
+
+/* Layout Container */
+.userlogin-container {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+}
+
+/* Left Side: Form */
+.userlogin-left {
+  width: 50%;
+  background-color: white;
+  padding: 40px 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  box-shadow: 5px 0 20px rgba(0, 0, 0, 0.05);
+}
+
+/* Logo */
+.userlogin-title-container {
+  position: absolute;
+  top: 30px;
+  left: 40px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.userlogin-title-container img {
+  height: 50px;
+  width: auto;
+}
+
+.userlogin-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: var(--primary-color);
+}
+
+/* Welcome Text */
+.userlogin-left-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: fadeInUp 0.8s ease-out;
+}
+
+.userlogin-left-content h1 {
+  font-size: 2.5rem;
+  color: var(--text-color);
+  margin-bottom: 10px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.userlogin-left-content p {
+  color: #666;
+  font-size: 1.1rem;
+  margin-bottom: 30px;
+  font-weight: 400;
+  opacity: 0.9;
+}
+
+/* Animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Input Group */
+.userlogin-left-input {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.userlogin-left-input input {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 1rem;
+  border: 2px solid var(--light-gray);
+  border-radius: 12px;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  background: #fafafa;
+}
+
+.userlogin-left-input input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 4px rgba(49, 97, 9, 0.1);
+  background: white;
+  transform: translateY(-1px);
+}
+
+.userlogin-left-input input::placeholder {
+  color: #999;
+  font-weight: 400;
+}
+
+/* Forgot Link */
+.userlogin-forgot {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: gray;
+}
+
+.userlogin-forgot a {
+  color: var(--primary-color);
+  text-decoration: none;
+}
+
+.userlogin-forgot a:hover {
+  text-decoration: underline;
+}
+
+/* Button */
+.userlogin-button {
+  margin-top: 25px;
+}
+
+.userlogin-login-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary-color) 0%, #4a7c29 100%);
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  box-shadow: 0 4px 15px rgba(49, 97, 9, 0.3);
+  letter-spacing: 0.5px;
+}
+
+.userlogin-login-btn:hover {
+  background: linear-gradient(135deg, #274d08 0%, #3a6220 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(49, 97, 9, 0.4);
+}
+
+.userlogin-login-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 10px rgba(49, 97, 9, 0.3);
+}
+
+/* No account? */
+.userlogin-noaccount {
+  margin-top: 20px;
+  font-size: 0.95rem;
+  color: gray;
+}
+
+.userlogin-noaccount span {
+  color: var(--primary-color);
+  font-weight: bold;
+  cursor: pointer;
+  margin-left: 5px;
+}
+
+.userlogin-noaccount a {
+  text-decoration: none;
+  color: var(--primary-color);
+}
+
+/* Right Side: Image or Visual */
+.userlogin-right-content {
+  width: 50%;
+  background: linear-gradient(rgba(49, 97, 9, 0.7), rgba(49, 97, 9, 0.5)),
+              url('../images/login.jpg') no-repeat center center;
+  background-size: cover;
+  background-attachment: fixed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.userlogin-logo-container {
+  text-align: center;
+  color: white;
+  z-index: 2;
+}
+
+.userlogin-logo {
+  height: 120px;
+  width: auto;
+  margin-bottom: 20px;
+  filter: brightness(1.2) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+  transition: transform 0.3s ease;
+}
+
+.userlogin-logo:hover {
+  transform: scale(1.05);
+}
+
+.userlogin-brand-text {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  letter-spacing: -0.02em;
+}
+
+.userlogin-brand-subtitle {
+  font-size: 1.2rem;
+  opacity: 0.9;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+  font-weight: 400;
+}
+/* Responsive Design */
+
+/* Tablet Layout */
+@media (max-width: 1024px) {
+  .userlogin-left {
+    padding: 40px 50px;
+  }
+  
+  .userlogin-left-content h1 {
+    font-size: 2.2rem;
+  }
+  
+  .userlogin-logo {
+    height: 100px;
+  }
+  
+  .userlogin-brand-text {
+    font-size: 2.2rem;
+  }
+  
+  .userlogin-brand-subtitle {
+    font-size: 1.1rem;
+  }
+}
+
+/* Mobile Layout */
+@media (max-width: 768px) {
+  .userlogin-container {
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .userlogin-left,
+  .userlogin-right-content {
+    width: 100%;
+  }
+
+  .userlogin-right-content {
+    height: 200px;
+    background-attachment: scroll;
+    order: 1;
+  }
+  
+  .userlogin-left {
+    padding: 40px 30px;
+    order: 2;
+    min-height: calc(100vh - 200px);
+    justify-content: flex-start;
+    padding-top: 60px;
+  }
+
+  .userlogin-title-container {
+    position: static;
+    margin-bottom: 30px;
+    justify-content: center;
+  }
+
+  .userlogin-left-content {
+    gap: 20px;
+  }
+
+  .userlogin-left-content h1 {
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: 15px;
+  }
+  
+  .userlogin-left-content p {
+    text-align: center;
+    font-size: 1rem;
+    margin-bottom: 40px;
+  }
+
+  .userlogin-noaccount {
+    text-align: center;
+  }
+  
+  .userlogin-logo {
+    height: 80px;
+  }
+  
+  .userlogin-brand-text {
+    font-size: 1.8rem;
+  }
+  
+  .userlogin-brand-subtitle {
+    font-size: 1rem;
+  }
+}
+
+/* Small Mobile Layout */
+@media (max-width: 480px) {
+  .userlogin-left {
+    padding: 30px 20px;
+    padding-top: 40px;
+  }
+  
+  .userlogin-right-content {
+    height: 180px;
+  }
+
+  .userlogin-left-content h1 {
+    font-size: 1.8rem;
+  }
+  
+  .userlogin-left-content p {
+    font-size: 0.95rem;
+  }
+
+  .userlogin-left-input input {
+    padding: 12px;
+    font-size: 0.95rem;
+  }
+
+  .userlogin-login-btn {
+    padding: 12px;
+    font-size: 0.95rem;
+  }
+  
+  .userlogin-forgot {
+    font-size: 0.85rem;
+  }
+  
+  .userlogin-noaccount {
+    font-size: 0.9rem;
+  }
+  
+  .userlogin-logo {
+    height: 70px;
+  }
+  
+  .userlogin-brand-text {
+    font-size: 1.6rem;
+  }
+  
+  .userlogin-brand-subtitle {
+    font-size: 0.9rem;
+  }
+}
+
+/* Very Small Mobile Layout */
+@media (max-width: 360px) {
+  .userlogin-left {
+    padding: 25px 15px;
+    padding-top: 35px;
+  }
+  
+  .userlogin-right-content {
+    height: 150px;
+  }
+
+  .userlogin-left-content h1 {
+    font-size: 1.6rem;
+  }
+  
+  .userlogin-left-content p {
+    font-size: 0.9rem;
+  }
+
+  .userlogin-left-input {
+    gap: 12px;
+  }
+
+  .userlogin-left-input input {
+    padding: 10px;
+    font-size: 0.9rem;
+  }
+
+  .userlogin-login-btn {
+    padding: 10px;
+    font-size: 0.9rem;
+  }
+  
+  .userlogin-logo {
+    height: 60px;
+  }
+  
+  .userlogin-brand-text {
+    font-size: 1.4rem;
+  }
+  
+  .userlogin-brand-subtitle {
+    font-size: 0.85rem;
+  }
+}

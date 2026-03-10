@@ -1,0 +1,1244 @@
+/* Force Stylish Select Dropdown in Modal */
+.modal-content .styled-select {
+  width: 100% !important;
+  padding: 12px 40px 12px 16px !important;
+  border: 2px solid var(--primary-color) !important;
+  border-radius: 25px !important;
+  background: linear-gradient(90deg, #f9fafb 80%, #e8f5e9 100%) !important;
+  color: #316109 !important;
+  font-size: 1.08rem !important;
+  font-weight: 500 !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background-image: url('data:image/svg+xml;utf8,<svg fill="%23316109" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>') !important;
+  background-repeat: no-repeat !important;
+  background-position: right 16px center !important;
+  background-size: 24px 24px !important;
+  transition: border-color 0.2s, box-shadow 0.2s !important;
+  box-shadow: 0 2px 8px rgba(49, 97, 9, 0.07) !important;
+}
+
+.modal-content .styled-select:focus {
+  outline: none !important;
+  border-color: var(--accent-color) !important;
+  box-shadow: 0 0 0 2px rgba(164, 198, 57, 0.2) !important;
+}
+/* Modern and Attractive Select Dropdown for Add Lot Modal */
+.styled-select {
+  width: 100%;
+  padding: 12px 40px 12px 16px;
+  border: 2px solid var(--primary-color);
+  border-radius: 25px;
+  background: linear-gradient(90deg, #f9fafb 80%, #e8f5e9 100%);
+  color: #316109;
+  font-size: 1.08rem;
+  font-weight: 500;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url('data:image/svg+xml;utf8,<svg fill="%23316109" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 24px 24px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 8px rgba(49, 97, 9, 0.07);
+}
+
+.styled-select:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px rgba(164, 198, 57, 0.2);
+}
+
+.styled-select option {
+  color: #316109;
+  background: #f9fafb;
+  font-weight: 500;
+}
+/* Stylish Select Dropdown for Add Lot Modal */
+.styled-select {
+  width: 100%;
+  padding: 12px 40px 12px 16px;
+  border: 1.5px solid var(--primary-color);
+  border-radius: 25px;
+  background: linear-gradient(90deg, #f9fafb 80%, #e8f5e9 100%);
+  color: #316109;
+  font-size: 1rem;
+  font-weight: 500;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url('data:image/svg+xml;utf8,<svg fill="%23316109" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 24px 24px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 8px rgba(49, 97, 9, 0.07);
+}
+
+.styled-select:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px rgba(164, 198, 57, 0.2);
+}
+
+.styled-select option {
+  color: #316109;
+  background: #f9fafb;
+  font-weight: 500;
+}
+/* Reset & Base */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* in src/index.css (or your global CSS) */
+.swal2-container {
+  z-index: 9999 !important;
+}
+.swal2-popup {
+  z-index: 9999 !important;
+}
+
+:root {
+  --primary-color: #316109;
+  --accent-color: #a4c639;
+  --bg-color: #f9fafb;
+  --border-radius: 12px;
+  --shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+body {
+  background-color: var(--bg-color);
+  color: #333;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Layout */
+.lots-container {
+  display: flex;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f0f4f8 0%, #e8f2f7 100%);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.lots-content {
+  flex: 1;
+  padding: 2rem;
+  margin-left: 220px;
+  overflow-y: auto;
+  animation: fadeIn 0.6s ease-in-out;
+  transition: margin-left 0.3s ease, padding 0.3s ease;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Enhanced Header Section */
+.lots-header {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border-bottom: 2px solid #e2e8f0;
+  padding: 1rem 2rem;
+  border-radius: 0;
+}
+
+.lots-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.lots-page-title {
+  color: #3d6414;
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 0;
+  text-shadow: 0 2px 4px rgba(61, 100, 20, 0.1);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Keep legacy selector for compatibility */
+.lots-header h2 {
+  color: #3d6414;
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .lots-header {
+    flex-direction: row;
+    gap: 1rem;
+    margin-bottom: 15px;
+  }
+  
+  .lots-header h2 {
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .lots-header h2 {
+    font-size: 1.1rem;
+  }
+}
+
+/* Smooth animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Comprehensive Responsive Design */
+@media (max-width: 1024px) {
+  .lots-monitoring-content {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  
+  .lots-monitoring-left,
+  .lots-monitoring-right {
+    min-width: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .lots-content {
+    margin-left: 0;
+    padding: 1rem;
+    padding-top: 80px;
+  }
+  
+  .header-right {
+    gap: 0.75rem;
+  }
+  
+  .lots-monitoring-content {
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  
+  .lots-monitoring-left,
+  .lots-monitoring-right {
+    padding: 1rem;
+  }
+  
+  .lots-monitoring-left table {
+    font-size: 0.9rem;
+  }
+  
+  .lots-monitoring-left th,
+  .lots-monitoring-left td {
+    padding: 10px 8px;
+    font-size: 0.9rem;
+  }
+  
+  /* Make table scrollable on mobile if needed */
+  .lots-monitoring-left {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 12px;
+  }
+  
+  .lots-monitoring-left table {
+    min-width: 500px;
+  }
+  
+  /* Add scrollbar styling */
+  .lots-monitoring-left::-webkit-scrollbar {
+    height: 8px;
+  }
+  
+  .lots-monitoring-left::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+  }
+  
+  .lots-monitoring-left::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 10px;
+  }
+  
+  .lots-monitoring-left::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+  }
+  
+  .search-bar {
+    max-width: none;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+    padding: 10px 15px;
+  }
+  
+  .lots-monitoring-left table {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+}
+
+@media (max-width: 480px) {
+  .lots-content {
+    padding: 0.75rem;
+    padding-top: 75px;
+  }
+  
+  .lots-monitoring-left,
+  .lots-monitoring-right {
+    padding: 0.75rem;
+  }
+  
+  .lots-monitoring-left table {
+    font-size: 0.85rem;
+    min-width: 450px;
+  }
+  
+  .lots-monitoring-left th,
+  .lots-monitoring-left td {
+    padding: 8px 6px;
+    white-space: nowrap;
+  }
+  
+  .lots-monitoring-left th:first-child,
+  .lots-monitoring-left td:first-child {
+    position: sticky;
+    left: 0;
+    background: inherit;
+    z-index: 2;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+  }
+  
+  .lots-monitoring-left th:first-child {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #4a7c0a 100%);
+  }
+  
+  .view-btn {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    min-width: 70px;
+    margin-right: 5px;
+  }
+  
+  .lots-monitoring-left button {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+  }
+  
+  .modal-content {
+    width: 90vw;
+    padding: 1.5rem;
+    max-height: 85vh;
+  }
+  
+  .pagination {
+    gap: 0.25rem;
+  }
+  
+  .pagination button {
+    padding: 6px 8px;
+    font-size: 0.85rem;
+    min-width: 35px;
+  }
+}
+
+@media (max-width: 360px) {
+  .lots-content {
+    padding: 0.5rem;
+    padding-top: 70px;
+  }
+  
+  .lots-monitoring-left table {
+    font-size: 0.8rem;
+    min-width: 400px;
+  }
+  
+  .lots-monitoring-left th,
+  .lots-monitoring-left td {
+    padding: 6px 4px;
+    white-space: nowrap;
+  }
+  
+  /* Compact table headers for very small screens */
+  .lots-monitoring-left th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  /* Improve table readability on very small screens */
+  .lots-monitoring-left td {
+    font-weight: 500;
+  }
+  
+  .lots-monitoring-left th:first-child {
+    width: 25%;
+    min-width: 80px;
+  }
+  
+  /* Alternative: Hide table and show mobile cards on very small screens */
+  .mobile-table-cards {
+    display: none;
+  }
+  
+  /* Improve button touch targets on mobile */
+  .view-btn {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  
+  .modal-content {
+    width: 95vw;
+    padding: 1rem;
+    max-height: 80vh;
+    border-radius: 12px;
+  }
+  
+  .modal-content input,
+  .modal-content textarea {
+    padding: 0.6rem;
+    font-size: 0.9rem;
+  }
+  
+  .pagination button {
+    padding: 4px 6px;
+    font-size: 0.8rem;
+    min-width: 30px;
+  }
+}
+
+/* Monitoring Section */
+.lots-monitoring-content {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.lots-monitoring-left,
+.lots-monitoring-right {
+  flex: 1;
+  min-width: 300px;
+  background-color: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: var(--border-radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.lots-monitoring-left input {
+  padding: 12px;
+  margin-bottom: 15px;
+  border: 1px solid #ccc;
+  border-radius: 25px;
+  width: 100%;
+  transition: all 0.2s ease;
+}
+
+.lots-monitoring-left input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px rgba(49, 97, 9, 0.2);
+}
+
+.lots-monitoring-left table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  background: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  position: relative;
+  transition: box-shadow 0.3s ease;
+}
+
+/* Responsive table wrapper */
+@media (max-width: 768px) {
+  .lots-monitoring-left {
+    position: relative;
+  }
+  
+  .lots-monitoring-left::before {
+    content: "Swipe to see more →";
+    position: absolute;
+    top: -25px;
+    right: 10px;
+    font-size: 0.75rem;
+    color: #666;
+    opacity: 0.8;
+    animation: fadeInOut 2s ease-in-out infinite;
+  }
+}
+
+@keyframes fadeInOut {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+/* Hide overflow indicator when table is not scrollable */
+@media (min-width: 769px) {
+  .lots-monitoring-left::before {
+    display: none;
+  }
+}
+
+.lots-monitoring-left table:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+.lots-monitoring-left th,
+.lots-monitoring-left td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.lots-monitoring-left th {
+  background: linear-gradient(135deg, var(--primary-color) 0%, #4a7c0a 100%);
+  color: white;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+}
+
+.lots-monitoring-left tr:hover {
+  background-color: #f8fafc;
+  transition: background-color 0.2s ease;
+}
+
+/* Better mobile table interactions */
+@media (hover: none) and (pointer: coarse) {
+  .lots-monitoring-left tr:active {
+    background-color: #f1f5f9;
+  }
+  
+  .lots-monitoring-left tr:hover {
+    background-color: transparent;
+  }
+}
+
+.lots-monitoring-left tr:last-child td {
+  border-bottom: none;
+}
+
+.lots-monitoring-left button,
+.lots-owned button,
+.lots-add-lot button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 20px;
+  color: white;
+  background-color: var(--primary-color);
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.lots-monitoring-left button:hover,
+.lots-owned button:hover,
+.lots-add-lot button:hover {
+  background-color: var(--accent-color);
+  transform: translateY(-2px);
+}
+
+.lots-owned {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+@media (max-width: 768px) {
+  .lots-owned {
+    justify-content: center;
+    flex-direction: column;
+    gap: 1rem;
+  }
+}
+
+.lots-add-lot {
+  display: flex;
+  justify-content: center;
+  margin: 20px auto;
+  width: 100%;
+  max-width: 1200px;
+  padding: 0 1rem;
+}
+
+.lots-add-lot button {
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 20px;
+  padding: 12px 24px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(49, 97, 9, 0.2);
+}
+
+.lots-add-lot button:hover {
+  background-color: var(--accent-color);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(49, 97, 9, 0.3);
+}
+
+@media (max-width: 768px) {
+  .lots-add-lot {
+    margin: 15px auto;
+    padding: 0 1rem;
+  }
+  
+  .lots-add-lot button {
+    width: auto;
+    min-width: 120px;
+    max-width: 200px;
+  }
+}
+
+@media (max-width: 480px) {
+  .lots-add-lot {
+    margin: 10px auto;
+  }
+  
+  .lots-add-lot button {
+    padding: 10px 20px;
+    font-size: 0.9rem;
+  }
+}
+
+/* Buttons */
+.lots-buttons {
+  width: 100%;
+  display: flex;
+  justify-content: space-evenly;
+  gap: 1rem;
+}
+
+.lots-button-create {
+  background-color: #028100;
+}
+
+.lots-button-close {
+  background-color: #dc2626;
+}
+
+/* Modal */
+.modal {
+  display: flex;
+  position: fixed;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.4);
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  background-color: rgb(255, 255, 255);
+  padding: 30px;
+  border-radius: var(--border-radius);
+  width: 500px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+.modal-content input,
+.modal-content textarea {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background-color: #f1f5f9;
+}
+
+.modal-content textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.modal-content button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 5px;
+  transition: 0.3s ease;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+/* Modal Actions */
+.view-modal-buttons {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.view-modal-edit-btn {
+  background-color: hwb(110 9% 56%);
+  color: white;
+}
+
+.view-modal-delete {
+  background-color: hwb(110 9% 56%);
+  color: white;
+}
+
+.view-modal-back {
+  background-color: hwb(110 9% 56%);
+  color: white;
+  position: relative;
+  left: 250px;
+}
+
+.view-modal-apply {
+  background-color: hwb(110 9% 56%);
+  color: white;
+}
+
+.view-modal-done {
+  background-color: hwb(110 9% 56%);
+  color: white;
+}
+
+/* History List */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-item {
+  background: #f3f4f6;
+  padding: 12px 16px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.history-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.view-here-btn,
+.done-btn {
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.view-here-btn:hover,
+.done-btn:hover {
+  background: var(--accent-color);
+}
+
+/* Optional - only if not already styled like this */
+.history-item {
+  background: #f3f4f6;
+  padding: 12px 16px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.history-info small {
+  color: #6b7280;
+  font-size: 0.85rem;
+  margin-top: 2px;
+}
+
+/* Search Bar */
+.search-bar {
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border: 2px solid #e5e7eb;
+  border-radius: 25px;
+  width: 100%;
+  max-width: 400px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.search-bar:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(49, 97, 9, 0.1), 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+
+.search-bar::placeholder {
+  color: #9ca3af;
+  opacity: 1;
+}
+
+/* Pagination Styles */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 2rem;
+  flex-wrap: wrap;
+}
+
+.pagination button {
+  padding: 8px 12px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #374151;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.9rem;
+  min-width: 40px;
+}
+
+.pagination button:hover {
+  background: #f3f4f6;
+  border-color: var(--primary-color);
+}
+
+.pagination button.active {
+  background: var(--primary-color);
+  color: white;
+  border-color: var(--primary-color);
+}
+
+.pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* View Button */
+.lots-monitoring-left button,
+.lots-add-lot button,
+.view-button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 20px;
+  color: white;
+  background-color: var(--primary-color);
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.view-button {
+  background-color: #43a63b; /* Green color for the View button */
+}
+
+.view-button:hover {
+  background-color: #36a420; /* Darker green on hover */
+  transform: translateY(-2px);
+}
+
+/* Modal Styling */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.modal-content {
+  background: #ffffff;
+  padding: 2rem;
+  border-radius: 16px;
+  width: 500px;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  animation: fadeInUp 0.3s ease;
+  position: relative;
+}
+
+.modal-content input,
+.modal-content textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border-color 0.2s ease;
+}
+
+.modal-content input:focus,
+.modal-content textarea:focus {
+  border-color: #43a63b;
+  outline: none;
+}
+
+.modal-content button {
+  padding: 0.75rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background-color: #43a63b;
+  color: rgb(0, 0, 0);
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.modal-content button:hover {
+  background-color: #388d32;
+  transform: translateY(-1px);
+}
+
+.modal-content button:first-child {
+  background: none;
+  color: #6a1b9a;
+  border: 1px solid #6a1b9a;
+}
+
+.modal-content button:first-child:hover {
+  background: #f3e5f5;
+}
+
+.modal-content button:last-child {
+  background-color: #43a63b;
+  color: rgb(0, 0, 0);
+}
+
+.lots-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.modal-icons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.modal-icons button {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.modal-icons button:hover {
+  opacity: 0.7;
+}
+
+/* Optional animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.view-btn {
+  background: linear-gradient(135deg, #3d6414 0%, #2d4e0f 100%);
+  color: white;
+  margin-right: 10px;
+  border: none;
+  border-radius: 25px;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 8px rgba(61, 100, 20, 0.3);
+  min-width: 80px;
+  justify-content: center;
+}
+
+.view-btn:hover {
+  background: linear-gradient(135deg, #2d4e0f 0%, #1e3508 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(61, 100, 20, 0.4);
+}
+
+.view-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(61, 100, 20, 0.3);
+}
+
+/* Notification Bell & Dropdown Styles */
+.userdash-bell-container3 {
+  position: relative;
+  cursor: pointer;
+  font-size: 24px;
+  color: #4c6824;
+  user-select: none;
+  top: -18px;
+  right: 75px;
+  margin-bottom: -40px;
+  display: inline-block;
+}
+
+.userdash-bell-badge3 {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  background: red;
+  color: white;
+  border-radius: 50%;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1;
+  min-width: 18px;
+  text-align: center;
+}
+
+.userdash-notif-dropdown3 {
+  position: absolute;
+  right: 0;
+  top: 36px;
+  width: 360px;
+  max-height: 420px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+  padding: 10px;
+  z-index: 1000;
+}
+
+.userdash-notif-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px 10px 8px;
+}
+
+.userdash-notif-title {
+  color: #2b3b1a;
+  font-weight: bold;
+}
+
+.userdash-notif-clear {
+  background: transparent;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.userdash-notif-empty {
+  padding: 16px 8px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.userdash-notif-item {
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 6px 4px;
+  background: #f7fbf2;
+  border: 1px solid #e6f0db;
+}
+
+.userdash-notif-item-title {
+  font-weight: 700;
+  color: #2e3d1f;
+}
+
+.userdash-notif-item-msg {
+  font-size: 14px;
+  color: #374151;
+  margin-top: 4px;
+}
+
+.userdash-notif-item-time {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 6px;
+}
+
+.userdash-notif-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  animation: fadeIn 0.2s;
+}
+
+.userdash-notif-confirm-modal {
+  background: #fff;
+  border-radius: 18px;
+  padding: 32px 28px 22px 28px;
+  width: 340px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+  text-align: center;
+  animation: scaleIn 0.18s;
+  position: relative;
+}
+
+.userdash-notif-confirm-icon {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  color: #e53e3e;
+  display: flex;
+  justify-content: center;
+}
+
+.userdash-notif-confirm-title {
+  margin-bottom: 10px;
+  color: #2e3d1f;
+  font-size: 1.18rem;
+  font-weight: 700;
+}
+
+.userdash-notif-confirm-desc {
+  font-size: 15px;
+  color: #374151;
+  margin-bottom: 22px;
+  opacity: 0.85;
+}
+
+.userdash-notif-confirm-btns {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.userdash-notif-confirm-btn-yes {
+  background: #e53e3e;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 22px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.18s;
+  box-shadow: 0 2px 8px rgba(229, 62, 62, 0.08);
+}
+
+.userdash-notif-confirm-btn-yes:hover {
+  background: #c53030;
+}
+
+.userdash-notif-confirm-btn-cancel {
+  background: #f3f3f3;
+  color: #222;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 22px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.18s;
+}
+
+.userdash-notif-confirm-btn-cancel:hover {
+  background: #e2e8f0;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* NotificationBell positioning for header layout */
+.lots-container .userdash-bell-container {
+  position: relative;
+  top: 0;
+  right: 0;
+  left: 0;
+  margin: 0;
+}
+
+.lots-container .userdash-notif-dropdown {
+  right: 0;
+  top: 40px;
+}
+.crop-select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  background-color: #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  outline: none;
+}
+
+.crop-select:focus {
+  border-color: #4caf50; /* green border pag naka-focus */
+  box-shadow: 0 0 4px rgba(76, 175, 80, 0.5);
+}

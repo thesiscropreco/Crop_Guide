@@ -1,0 +1,245 @@
+/* ===== Global Styles ===== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Poppins", sans-serif; /* Changed font to Poppins */
+}
+
+:root {
+    --primary-color: #316109;
+    --text-color: #333;
+    --secondary-text-color: #444;
+    --input-border-color: #ccc;
+    --input-bg-color: #fafafa;
+}
+
+body {
+    background: linear-gradient(to right, #f9f9f9, #f4f7f1); /* Added gradient background */
+    color: var(--text-color);
+}
+
+/* ===== Forgot Container ===== */
+.forgot-container {
+    display: flex;
+    height: 100vh;
+    overflow: hidden; /* Added overflow hidden */
+}
+
+/* ===== Left Panel ===== */
+.forgot-left {
+    flex: 1; /* Changed width to flex: 1 for better responsiveness */
+    padding: 40px; /* Added padding */
+    background-color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.05); /* Added subtle shadow */
+}
+
+.forgot-title-container {
+    width: 100%;
+    padding: 20px 0; /* Adjusted padding */
+    text-align: center; /* Centered title */
+}
+
+.forgot-title {
+    font-size: 2.2rem; /* Increased font size */
+    color: var(--primary-color);
+    margin-bottom: 6px; /* Added margin */
+}
+
+.forgot-title-container span {
+    color: var(--text-color); /* Used text-color variable */
+}
+
+.forgot-left-content {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 100%; /* Ensure content takes full width */
+    max-width: 600px; /* Limit max-width for better readability */
+}
+
+.forgot-left-content h1 {
+    font-size: 3rem;
+    margin-bottom: 10px; /* Added margin */
+}
+
+.forgot-left-content p {
+    margin-top: 10px;
+    font-size: 1.1rem;
+    color: var(--secondary-text-color); /* Used secondary-text-color variable */
+}
+
+/* ===== Input Fields ===== */
+.forgot-left-input {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin-top: 20px; /* Added margin top */
+}
+
+.forgot-left-input input {
+    width: 60%; /* Adjusted width for input */
+    padding: 12px; /* Increased padding */
+    margin-top: 8px; /* Adjusted margin */
+    margin-bottom: 12px; /* Adjusted margin */
+    border-radius: 8px; /* Increased border-radius */
+    border: 1px solid var(--input-border-color);
+    background-color: var(--input-bg-color);
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+.forgot-left-input input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(49, 97, 9, 0.2);
+}
+
+/* ===== Buttons ===== */
+.forgot-button { /* This seems to be a general button style, considering its current use */
+    width: 60%; /* Adjusted width for button */
+    padding: 12px; /* Increased padding */
+    border: none;
+    border-radius: 8px; /* Increased border-radius */
+    background-color: white; /* Kept white as per original, but register.css uses primary-color */
+    color: var(--primary-color);
+    font-size: 1rem; /* Adjusted font size */
+    font-weight: 600; /* Added font weight */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.forgot-button:hover {
+    background-color: #f0f0f0; /* Light hover for white button */
+    transform: scale(1.02);
+}
+
+.forgot-reset-btn {
+    width: 60%; /* Adjusted width for button */
+    border-radius: 8px; /* Consistent border-radius */
+    padding: 12px; /* Consistent padding */
+    border: none;
+    background-color: var(--primary-color);
+    font-size: 1rem; /* Consistent font size */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-weight: 600; /* Added font weight */
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    cursor: pointer;
+    margin-top: 20px; /* Added margin top */
+}
+
+.forgot-reset-btn:hover {
+    background-color: #3e7b12; /* Darker primary color on hover */
+    transform: scale(1.02);
+}
+
+/* ===== Right Panel ===== */
+.forgot-right {
+  width: 50%;
+  background: linear-gradient(rgba(49, 97, 9, 0.5), rgba(49, 97, 9, 0.5)),
+              url('../images/ok.jpg') no-repeat center center;
+  background-size: cover;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0.9;
+}
+
+.forgot-right img {
+    /* If you intend to use an image directly inside forgot-right,
+       ensure it doesn't break the background-image styling.
+       Typically, if you have a background image, you don't need an <img> tag here.
+       If it's an overlay image, adjust styles accordingly.
+       For now, commenting out as it might conflict with background-image.
+    */
+    /* height: 100%;
+    object-fit: cover; */
+    display: none; /* Hiding it as the background-image is usually sufficient */
+}
+
+/* ===== Back Button ===== */
+.forgot-back-button {
+    font-size: 1rem;
+    color: var(--primary-color);
+    cursor: pointer;
+    font-weight: 500; /* Adjusted font weight */
+    padding: 5px 10px;
+    width: fit-content;
+    transition: all 0.3s ease; /* Smoother transition */
+    text-decoration: none; /* Remove default underline */
+    margin-top: 20px; /* Added margin top */
+}
+
+.forgot-back-button:hover {
+    text-decoration: underline;
+    transform: translateX(-3px); /* Slightly increased transform */
+}
+
+/* ===== Message Styles ===== */
+.forgot-message {
+    margin-top: 15px;
+    font-size: 0.9rem;
+    color: red; /* Kept red for error messages */
+    text-align: center;
+    font-weight: 500; /* Added font weight */
+}
+
+.forgot-message.success {
+    color: #28a745; /* Green for success messages */
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1024px) {
+    .forgot-container {
+        flex-direction: column;
+    }
+
+    .forgot-left,
+    .forgot-right {
+        width: 100%;
+        height: 50vh; /* Adjust height for smaller screens */
+        padding: 20px; /* Adjusted padding for smaller screens */
+    }
+
+    .forgot-left-input input,
+    .forgot-button,
+    .forgot-reset-btn {
+        width: 80%; /* Make inputs and buttons wider on smaller screens */
+    }
+
+    .forgot-left-content h1 {
+        font-size: 2.5rem; /* Adjust font size for smaller screens */
+    }
+}
+
+@media (max-width: 768px) {
+    .forgot-left-content h1 {
+        font-size: 2rem; /* Further adjust font size for smaller screens */
+    }
+
+    .forgot-left-content p {
+        font-size: 1rem;
+    }
+
+    .forgot-left-input input,
+    .forgot-button,
+    .forgot-reset-btn {
+        width: 90%; /* Make inputs and buttons even wider on very small screens */
+    }
+}
