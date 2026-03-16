@@ -122,7 +122,7 @@ export default function UserDash() {
     let unsubscribe;
     const setupListener = async () => {
       try {
-        await signInWithEmailAndPassword(auth, "gravillojerome18@gmail.com", "12345678");
+        await signInWithEmailAndPassword(auth, "gravillojerome@gmail.com", "Test123!");
         const { onValue } = await import("firebase/database");
         const sensorRef = dbRef(realtimeDB, "sensor_data/realtime_data");
 
@@ -522,12 +522,15 @@ export default function UserDash() {
     fetchUserLocation();
   }, [navigate]);
 
-  useEffect(() => {
-    const getCropRecommendation = async () => {
-      try {
-        await signInWithEmailAndPassword(auth, "gravillojerome18@gmail.com", "12345678");
-        const sensorRef = dbRef(realtimeDB, "sensor_data/realtime_data");
-        const snapshot = await dbGet(sensorRef);
+useEffect(() => {
+  const getCropRecommendation = async () => {
+    try {
+      if (!auth.currentUser) {
+        throw new Error("User is not authenticated.");
+      }
+
+      const sensorRef = dbRef(realtimeDB, "sensor_data/realtime_data");
+      const snapshot = await dbGet(sensorRef);
 
         if (!snapshot.exists()) {
           throw new Error("No sensor data found!");
@@ -570,7 +573,7 @@ export default function UserDash() {
         };
 
         const cropResponse = await fetch(
-          "https://farmtechv2-api-820557987243.asia-southeast1.run.app",
+          "https://farmapi-994647569975.asia-southeast1.run.app",
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
