@@ -7,15 +7,14 @@ import { getDatabase } from "firebase/database";
 
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBGyM5TcuQa5SgkLqfzqHc6UeM-tJdRAAE",
-  authDomain: "farmtech-397e0.firebaseapp.com",
-  projectId: "farmtech-397e0",
-  storageBucket: "farmtech-397e0.firebasestorage.app",
-  messagingSenderId: "820557987243",
-  appId: "1:820557987243:web:87eccee6a5ee15a92366ee",
-  measurementId: "G-0VET6J31S1",
-  databaseURL: "https://farmtech-397e0-default-rtdb.asia-southeast1.firebasedatabase.app",
-
+  apiKey: "AIzaSyAipDXeV7Kx2PW8SXPKKKzuIz1Edt_wvTI",
+  authDomain: "farmtech-v2.firebaseapp.com",
+  databaseURL: "https://farmtech-v2-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "farmtech-v2",
+  storageBucket: "farmtech-v2.firebasestorage.app",
+  messagingSenderId: "994647569975",
+  appId: "1:994647569975:web:958c23b2e3dd6611a0b1b2",
+  measurementId: "G-F0LGFW5T92"
 };
 
 const app = initializeApp(firebaseConfig);
