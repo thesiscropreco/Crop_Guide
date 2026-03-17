@@ -69,6 +69,28 @@ export default function Lots() {
   const [harvestedKilos, setHarvestedKilos] = useState("");
   const [harvestLogs, setHarvestLogs] = useState([]);
 
+  function formatModification(mod) {
+    if (typeof mod === "string") return mod;
+    if (mod && typeof mod === "object") {
+      if (typeof mod.description === "string" && mod.description.trim()) {
+        return mod.description;
+      }
+      try {
+        return JSON.stringify(mod);
+      } catch {
+        return String(mod);
+      }
+    }
+    return "";
+  }
+
+  function toModificationLines(modifications) {
+    if (!Array.isArray(modifications)) return [];
+    return modifications
+      .map((m) => formatModification(m).trim())
+      .filter(Boolean);
+  }
+
   // Pagination states
   const [currentPage, setCurrentPage] = useState(1);
   const lotsPerPage = 7;
@@ -346,9 +368,27 @@ export default function Lots() {
 
   async function viewHistory() {
     try {
-      const q = query(collection(db, "harvested_crops"), where("lotId", "==", selectedLot.id));
-      const snap = await getDocs(q);
-      setHarvestLogs(snap.docs.map((d) => d.data()));
+      // Support both web records (lotId) and older/mobile records (userId + lotName).
+      const byLotIdQuery = query(collection(db, "harvested_crops"), where("lotId", "==", selectedLot.id));
+      const byLotNameQuery = query(
+        collection(db, "harvested_crops"),
+        where("userId", "==", userId),
+        where("lotName", "==", selectedLot.lotName)
+      );
+
+      const [lotIdSnap, lotNameSnap] = await Promise.all([getDocs(byLotIdQuery), getDocs(byLotNameQuery)]);
+
+      const merged = new Map();
+      lotIdSnap.docs.forEach((d) => merged.set(d.id, { id: d.id, ...d.data() }));
+      lotNameSnap.docs.forEach((d) => merged.set(d.id, { id: d.id, ...d.data() }));
+
+      const logs = Array.from(merged.values()).sort((a, b) => {
+        const dateA = new Date(a.harvestedDate || 0).getTime();
+        const dateB = new Date(b.harvestedDate || 0).getTime();
+        return dateB - dateA;
+      });
+
+      setHarvestLogs(logs);
       setShowHistoryModal(true);
     } catch (e) {
       console.error(e);
@@ -584,7 +624,7 @@ export default function Lots() {
               <strong>Modification History:</strong>
             </label>
             <textarea
-              value={(selectedLot.modifications || []).join("\n")}
+              value={toModificationLines(selectedLot.modifications).join("\n")}
               readOnly={!isCleared}
               onChange={(e) =>
                 setSelectedLot((prev) => ({
@@ -661,7 +701,7 @@ export default function Lots() {
                         {log.modifications && log.modifications.length > 0 ? (
                           <ul style={{ margin: 0, paddingLeft: 18 }}>
                             {log.modifications.map((mod, idx) => (
-                              <li key={idx}>{mod}</li>
+                              <li key={idx}>{formatModification(mod)}</li>
                             ))}
                           </ul>
                         ) : (
