@@ -1,7 +1,13 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-// Tinanggal ang FaBell
-// import { FaBell } from "react-icons/fa";
+import React, { useState } from "react";
+import {
+  FaArrowRight,
+  FaBroadcastTower,
+  FaCloud,
+  FaCog,
+  FaQuestionCircle,
+  FaSeedling,
+  FaWifi,
+} from "react-icons/fa";
 
 import Navbar from "../components/Navbar";
 import "../css/ManualGuide.css";
@@ -30,14 +36,15 @@ import Guides2 from "../images/newGuides2_18.png";
 
 function ManualGuide() {
   const [activeChapter, setActiveChapter] = useState(0);
-  const navigate = useNavigate();
+  const [showChapters, setShowChapters] = useState(false);
+  const [showFaqs, setShowFaqs] = useState(false);
 
   const chapters = [
   {
     title: "Landing Page",
     image: Landingpage1,
     description: `
-This is the main entry point of FarmTech. It introduces the platform and allows users to navigate to login or registration. (Ito ang pangunahing pahina ng FarmTech. Ipinapakilala nito ang platform at hinahayaan ang mga user na mag-log in o magparehistro.)
+This is the main entry point of the platform. It allows users to navigate to login or registration. (Ito ang pangunahing pahina ng platform at hinahayaan ang mga user na mag-log in o magparehistro.)
     `,
     button: "Start",
   },
@@ -61,7 +68,7 @@ Allows users to reset their password if forgotten by sending a reset link to the
     title: "Register Page",
     image: RegisterPage4,
     description: `
-This is where new users can sign up for a FarmTech account by filling in personal details and agreeing to the terms. (Dito maaaring mag-sign up ang mga bagong user sa pamamagitan ng paglalagay ng kanilang mga detalye at pagsang-ayon sa mga tuntunin.)
+This is where new users can sign up by filling in personal details and agreeing to the terms. (Dito maaaring mag-sign up ang mga bagong user sa pamamagitan ng paglalagay ng kanilang mga detalye at pagsang-ayon sa mga tuntunin.)
     `,
     button: "Next",
   },
@@ -192,73 +199,148 @@ Continuation of the agricultural guide with more crop information and maintenanc
     }
   };
 
-  // Function for Done button - resets to first chapter
   const handleDone = () => {
-    setActiveChapter(0); // Reset to first chapter (Getting Started)
+    setActiveChapter(0);
+    setShowChapters(false);
   };
 
   return (
     <div className="manual-layout">
       <Navbar />
       <div className="manual-container no-sidebar">
-        {/* Header Section */}
         <div className="manual-header">
-          <div className="manual-header-content">
-            <h2 className="manual-page-title">Manual Guide</h2>
-            <div className="header-right">
-              <NotificationBell />
-              <UserNavbar />
-            </div>
+          <div className="manual-header-copy">
+            <h1 className="manual-page-title">System Guide</h1>
+            <p>Learn how our IoT system works and how to use the different features for smarter farming.</p>
+          </div>
+          <div className="manual-header-actions">
+            <NotificationBell />
+            <UserNavbar />
           </div>
         </div>
-        <div className="manual-content">
-          {/* Progress Dots */}
-          <div className="progress-dots">
-            {chapters.map((_, index) => (
-              <span
-                key={index}
-                className={`dot ${index === activeChapter ? "active" : ""}`}
-              ></span>
-            ))}
-          </div>
 
-          {/* Static Chapter (no animation) */}
-          <div className="chapter-slide">
-            <h2 className="chapter-title">{chapters[activeChapter].title}</h2>
-
-            {/* Image */}
-            <div className="chapter-image">
-              <img
-                src={chapters[activeChapter].image}
-                alt={chapters[activeChapter].title}
-              />
+        {showChapters ? (
+          <div className="manual-content">
+            <button className="manual-back-button" onClick={() => setShowChapters(false)}>
+              Back to System Guide
+            </button>
+            <div className="progress-dots" aria-label={`Chapter ${activeChapter + 1} of ${chapters.length}`}>
+              {chapters.map((_, index) => (
+                <span
+                  key={index}
+                  className={`dot ${index === activeChapter ? "active" : ""}`}
+                />
+              ))}
             </div>
-
-            {/* Description */}
-            <p className="chapter-description">
-              {chapters[activeChapter].description}
-            </p>
-
-            {/* Buttons */}
-            <div className="chapter-footer">
-              {activeChapter > 0 && (
-                <button className="nav-btn" onClick={prevChapter}>
-                  Previous
-                </button>
-              )}
-              {activeChapter < chapters.length - 1 ? (
-                <button className="start-btn" onClick={nextChapter}>
-                  {chapters[activeChapter].button}
-                </button>
-              ) : (
-                // Done button - returns to first chapter
-                <button className="start-btn" onClick={handleDone}>
-                  Done
-                </button>
-              )}
+            <div className="chapter-slide">
+              <h2 className="chapter-title">{chapters[activeChapter].title}</h2>
+              <div className="chapter-image">
+                <img
+                  src={chapters[activeChapter].image}
+                  alt={chapters[activeChapter].title}
+                />
+              </div>
+              <p className="chapter-description">
+                {chapters[activeChapter].description}
+              </p>
+              <div className="chapter-footer">
+                {activeChapter > 0 && (
+                  <button className="nav-btn" onClick={prevChapter}>
+                    Previous
+                  </button>
+                )}
+                {activeChapter < chapters.length - 1 ? (
+                  <button className="start-btn" onClick={nextChapter}>
+                    {chapters[activeChapter].button}
+                  </button>
+                ) : (
+                  <button className="start-btn" onClick={handleDone}>
+                    Done
+                  </button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        ) : (
+          <main className="manual-overview">
+            <section className="system-flow" aria-label="How the farm system works">
+              <div className="system-flow-step">
+                <span className="system-flow-icon"><FaBroadcastTower aria-hidden="true" /></span>
+                <h2>Sensor</h2>
+                <p>Collects real-time conditions from your farm.</p>
+              </div>
+              <FaArrowRight className="system-flow-arrow" aria-hidden="true" />
+              <div className="system-flow-step">
+                <span className="system-flow-icon"><FaWifi aria-hidden="true" /></span>
+                <h2>IoT Device</h2>
+                <p>Sends field readings to the system.</p>
+              </div>
+              <FaArrowRight className="system-flow-arrow" aria-hidden="true" />
+              <div className="system-flow-step">
+                <span className="system-flow-icon"><FaCloud aria-hidden="true" /></span>
+                <h2>Cloud &amp; Data Analysis</h2>
+                <p>Organizes data to help you understand farm conditions.</p>
+              </div>
+              <FaArrowRight className="system-flow-arrow" aria-hidden="true" />
+              <div className="system-flow-step">
+                <span className="system-flow-icon"><FaSeedling aria-hidden="true" /></span>
+                <h2>Crop Recommendation</h2>
+                <p>Offers crop suggestions based on available conditions.</p>
+              </div>
+            </section>
+
+            <section className="manual-resource-grid" aria-label="System guide resources">
+              <article className="manual-resource-card">
+                <FaCog className="manual-resource-icon" aria-hidden="true" />
+                <div>
+                  <h2>Device Setup</h2>
+                  <p>Learn how to use the platform, manage your farm records, and review crop information.</p>
+                  <button
+                    className="manual-resource-button"
+                    onClick={() => {
+                      setActiveChapter(0);
+                      setShowChapters(true);
+                    }}
+                  >
+                    View Setup Guide <FaArrowRight aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
+              <article className="manual-resource-card">
+                <FaQuestionCircle className="manual-resource-icon" aria-hidden="true" />
+                <div>
+                  <h2>FAQs</h2>
+                  <p>Find quick answers about sensor data, crop guides, and managing your farm records.</p>
+                  <button
+                    className="manual-resource-button"
+                    onClick={() => setShowFaqs((visible) => !visible)}
+                    aria-expanded={showFaqs}
+                    aria-controls="manual-faq-list"
+                  >
+                    {showFaqs ? "Hide FAQs" : "View FAQs"} <FaArrowRight aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
+            </section>
+
+            {showFaqs && (
+              <section className="manual-faq-list" id="manual-faq-list" aria-label="Frequently asked questions">
+                <article>
+                  <h3>Where can I see my farm sensor readings?</h3>
+                  <p>Open the Home dashboard to view available temperature, humidity, and soil pH readings.</p>
+                </article>
+                <article>
+                  <h3>How do I find information about a crop?</h3>
+                  <p>Open Crop Guide, then search for a crop or choose a category to browse its guide.</p>
+                </article>
+                <article>
+                  <h3>Where can I manage lots and harvests?</h3>
+                  <p>Use Crop Records to add or update lots, record harvests, and review their history.</p>
+                </article>
+              </section>
+            )}
+          </main>
+        )}
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import profile from "../images/profile.jpg";
-import logo from "../images/newlogo.png";
+import logo from "../images/logoOnly.png";
 import "../css/Navbar.css";
 
 // Firestore & Auth imports
@@ -126,7 +126,7 @@ export default function Navbar() {
         </button>
         
         <div className="mobile-logo">
-          <img src={logo} alt="Logo" style={{ width: "80px", height: "40px" }} />
+          <img src={logo} alt="Logo" style={{ width: "40px", height: "40px", objectFit: "contain" }} />
         </div>
         
         {/* Mobile Profile */}
@@ -160,7 +160,7 @@ export default function Navbar() {
         
         {/* Logo */}
         <div className="sidebar-logo">
-          <img src={logo} alt="Logo" style={{ width: "100px", height: "50px" }} />
+          <img src={logo} alt="Logo" style={{ width: "145px", height: "50px", objectFit: "contain" }} />
         </div>
 
         {/* Sidebar Links */}
@@ -168,18 +168,15 @@ export default function Navbar() {
           <Link to="/userdash" onClick={() => setSidebarOpen(false)}>
             <button className="sidebar-btn">Home</button>
           </Link>
-          <Link to="/crop-records" onClick={() => setSidebarOpen(false)}>
+          <Link to="/lots" onClick={() => setSidebarOpen(false)}>
             <button className="sidebar-btn">Crop Records</button>
           </Link>
-          <Link to="/lots" onClick={() => setSidebarOpen(false)}>
-            <button className="sidebar-btn">Crop Monitoring</button>
-          </Link>
           <Link to="/guides" onClick={() => setSidebarOpen(false)}>
-            <button className="sidebar-btn">Guides and Techniques</button>
+            <button className="sidebar-btn">Crop Guide</button>
           </Link>
           {/* ✅ Fixed Manual Guide link (matches App.jsx: /manual-guide) */}
           <Link to="/manual-guide" onClick={() => setSidebarOpen(false)}>
-            <button className="sidebar-btn">Manual Guide</button>
+            <button className="sidebar-btn">System Guide</button>
           </Link>
         </div>
 

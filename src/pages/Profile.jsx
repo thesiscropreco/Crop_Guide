@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
 import "../css/Profile.css";
 import ProfileNavbar from "../components/Navbar";
+import { FaCalendarAlt, FaCheck, FaEdit, FaEnvelope, FaMapMarkerAlt, FaPhone, FaShieldAlt, FaUser } from "react-icons/fa";
 import { db, storage, auth } from "../firebase.js";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { updatePassword } from "firebase/auth";
 import DefaultPic from "../assets/default-profile.png";
+import FarmBG from "../images/FarmBG.png";
 
 const LOCATIONS = [
   "Alfonso",
@@ -34,7 +36,8 @@ const LOCATIONS = [
 ];
 
 export default function Profile() {
-  const [showEditModal, setShowEditModal] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [userData, setUserData] = useState({});
   const [editData, setEditData] = useState({});
   const [newPassword, setNewPassword] = useState("");
@@ -89,7 +92,12 @@ export default function Profile() {
   const handleSave = async (e) => {
     if (e) e.preventDefault();
 
-    if (newPassword || confirmPassword) {
+    if (isChangingPassword && !newPassword && !confirmPassword) {
+      alert("Enter and confirm your new password.");
+      return;
+    }
+
+    if (isChangingPassword) {
       if (newPassword !== confirmPassword) {
         alert("Passwords do not match.");
         return;
@@ -110,12 +118,21 @@ export default function Profile() {
     }
 
     try {
-      await updateDoc(doc(db, "users", uid), editData);
-      setUserData(editData);
-      setShowEditModal(false);
+      if (isEditing) {
+        const profileUpdates = {
+          firstName: editData.firstName || "",
+          lastName: editData.lastName || "",
+          mobileNumber: editData.mobileNumber || editData.mobile || "",
+          location: editData.location || "",
+        };
+        await updateDoc(doc(db, "users", uid), profileUpdates);
+        setUserData((prev) => ({ ...prev, ...profileUpdates }));
+      }
+      setIsEditing(false);
+      setIsChangingPassword(false);
       setNewPassword("");
       setConfirmPassword("");
-      alert("Profile updated successfully.");
+      alert(isChangingPassword ? "Account updated successfully." : "Profile updated successfully.");
     } catch (error) {
       alert("Failed to update profile.");
       console.error(error);
@@ -126,210 +143,134 @@ export default function Profile() {
     <>
       <ProfileNavbar />
       <div className="profile-page-bg">
-        <div className="profile-card-center">
-          <div className="profile-sidebar">
+        <header className="profile-hero" style={{ "--profile-hero-image": `url(${FarmBG})` }}>
+          <h1>Manage Your Account</h1>
+          <p>View and update your personal information</p>
+        </header>
+
+        <main className="profile-layout">
+          <aside className="profile-sidebar">
             <div className="profile-pic-wrapper">
-              <img
-                src={userData.image || DefaultPic}
-                alt="Profile"
-                className="profile-pic"
-                onClick={() => document.getElementById("profilePicInput").click()}
-                style={{ cursor: "pointer" }}
-                title="Click to change profile picture"
-              />
+              <img src={userData.image || DefaultPic} alt="Profile" className="profile-pic" />
               <input
                 id="profilePicInput"
                 type="file"
                 accept="image/*"
-                style={{ display: "none" }}
+                className="profile-file-input"
                 onChange={handleImageUpload}
               />
-              <div
-                className="edit-pic-label"
-                onClick={() => document.getElementById("profilePicInput").click()}
-                style={{ cursor: "pointer", pointerEvents: "auto" }}
-                title="Change profile picture"
-              >
-                Edit
-              </div>
             </div>
-            <div className="profile-name">
-              {userData.firstName} {userData.lastName}
-            </div>
-            <div className="profile-email">{userData.email}</div>
-            <div className="profile-location">{userData.location}</div>
-          </div>
+            <h2 className="profile-name">{[userData.firstName, userData.lastName].filter(Boolean).join(" ") || "Farmer"}</h2>
+            <p className="profile-role">Farmer</p>
+            <div className="profile-summary-divider" />
+            <p className="profile-summary-item"><FaEnvelope aria-hidden="true" />{userData.email || "Email not set"}</p>
+            <p className="profile-summary-item"><FaPhone aria-hidden="true" />{userData.mobileNumber || userData.mobile || "Contact not set"}</p>
+            <p className="profile-summary-item"><FaMapMarkerAlt aria-hidden="true" />{userData.location || "Location not set"}</p>
+            <div className="profile-summary-divider" />
+            <p className="profile-summary-meta"><FaCalendarAlt aria-hidden="true" /><span>Date Joined</span><strong>{formatJoinedDate(userData.createdAt)}</strong></p>
+            <p className="profile-summary-meta"><FaShieldAlt aria-hidden="true" /><span>Account Status</span><strong className="profile-status"><FaCheck aria-hidden="true" />{userData.status || "Pending"}</strong></p>
+            <label className="profile-picture-button" htmlFor="profilePicInput"><FaEdit aria-hidden="true" />Change Profile Picture</label>
+          </aside>
 
-          <div className="profile-content-main">
-            <form className="profile-form-main" onSubmit={handleSave}>
-              <div className="profile-form-grid">
-                <div className="profile-form-field">
-                  <input
-                    type="text"
-                    name="firstName"
-                    value={editData.firstName || ""}
-                    onChange={handleFieldChange}
-                    placeholder="First Name"
-                  />
-                </div>
-                <div className="profile-form-field">
-                  <input
-                    type="text"
-                    name="lastName"
-                    value={editData.lastName || ""}
-                    onChange={handleFieldChange}
-                    placeholder="Last Name"
-                  />
-                </div>
-                <div className="profile-form-field">
-                  <input
-                    type="email"
-                    name="email"
-                    value={editData.email || ""}
-                    onChange={handleFieldChange}
-                    placeholder="Email"
-                  />
-                </div>
-                <div className="profile-form-field">
-                  <input
-                    type="text"
-                    name="mobileNumber"
-                    value={editData.mobileNumber || ""}
-                    onChange={handleFieldChange}
-                    placeholder="Mobile Number"
-                  />
-                </div>
-                {/* Location dropdown */}
-                <div className="profile-form-field">
-                  <select
-                    name="location"
-                    value={editData.location || ""}
-                    onChange={handleFieldChange}
-                    required
-                    style={{
-                      padding: "8px",
-                      borderRadius: "6px",
-                      border: "1px solid #b2c59b",
-                      background: "#f5f8fa"
-                    }}
-                  >
-                    <option value="">Select Location</option>
-                    {LOCATIONS.map((loc) => (
-                      <option key={loc} value={loc}>{loc}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="profile-form-field">
-                  <input
-                    type="password"
-                    name="newPassword"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="New Password"
-                  />
-                </div>
-                <div className="profile-form-field">
-                  <input
-                    type="password"
-                    name="confirmPassword"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Confirm Password"
-                  />
-                </div>
-              </div>
-              <div className="profile-save-btn">
-                <button className="save-btn" type="submit">
-                  Save Profile
+          <form className="profile-content-main" onSubmit={handleSave}>
+            <section className="profile-info-section">
+              <div className="profile-section-heading">
+                <h2>Personal Information</h2>
+                <button
+                  type="button"
+                  className="profile-edit-button"
+                  onClick={() => {
+                    if (isEditing) setEditData(userData);
+                    setIsEditing((editing) => !editing);
+                  }}
+                >
+                  <FaEdit aria-hidden="true" />{isEditing ? "Cancel Edit" : "Edit"}
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
+              <div className="profile-details-grid">
+                <label>Full Name</label>
+                {isEditing ? (
+                  <div className="profile-name-inputs">
+                    <input type="text" name="firstName" value={editData.firstName || ""} onChange={handleFieldChange} placeholder="First name" />
+                    <input type="text" name="lastName" value={editData.lastName || ""} onChange={handleFieldChange} placeholder="Last name" />
+                  </div>
+                ) : <div className="profile-detail-value">{[userData.firstName, userData.lastName].filter(Boolean).join(" ") || "—"}</div>}
+
+                <label>Email Address</label>
+                <div className="profile-detail-value">{userData.email || "—"}</div>
+
+                <label>Contact Number</label>
+                {isEditing ? (
+                  <input type="tel" name="mobileNumber" value={editData.mobileNumber || editData.mobile || ""} onChange={handleFieldChange} placeholder="Contact number" />
+                ) : <div className="profile-detail-value">{userData.mobileNumber || userData.mobile || "—"}</div>}
+
+                <label>Municipality / City</label>
+                {isEditing ? (
+                  <select name="location" value={editData.location || ""} onChange={handleFieldChange}>
+                    <option value="">Select location</option>
+                    {LOCATIONS.map((location) => <option key={location} value={location}>{location}</option>)}
+                  </select>
+                ) : <div className="profile-detail-value">{userData.location || "—"}</div>}
+
+                {userData.barangay && (
+                  <>
+                    <label>Barangay</label>
+                    <div className="profile-detail-value">{userData.barangay}</div>
+                  </>
+                )}
+              </div>
+              {isEditing && <button className="profile-save-button" type="submit">Save Profile</button>}
+            </section>
+
+            <section className="profile-info-section">
+              <div className="profile-section-heading"><h2>Account Information</h2></div>
+              <div className="profile-details-grid">
+                <label>Account Type</label><div className="profile-detail-value">Farmer</div>
+                <label>Date Joined</label><div className="profile-detail-value">{formatJoinedDate(userData.createdAt)}</div>
+                <label>Account Status</label><div className="profile-detail-value">{userData.status || "Pending"}</div>
+              </div>
+            </section>
+
+            <section className="profile-info-section profile-security-section">
+              <div className="profile-section-heading"><h2>Account Security</h2></div>
+              <div className="profile-details-grid">
+                <label>Password</label>
+                {isChangingPassword ? (
+                  <div className="profile-password-fields">
+                    <input type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="New password" />
+                    <input type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Confirm new password" />
+                    <button className="profile-save-button" type="submit">Save Password</button>
+                    <button
+                      type="button"
+                      className="profile-password-cancel"
+                      onClick={() => {
+                        setIsChangingPassword(false);
+                        setNewPassword("");
+                        setConfirmPassword("");
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <div className="profile-password-value">
+                    <span>••••••••••••</span>
+                    <button type="button" onClick={() => setIsChangingPassword(true)}>Change <span aria-hidden="true">›</span></button>
+                  </div>
+                )}
+              </div>
+            </section>
+          </form>
+        </main>
       </div>
 
-      {showEditModal && (
-        <div className="profile-popup">
-          <div className="popup-header">
-            <h1 style={{ color: "#4c7c2f" }}>Edit Profile</h1>
-            <div className="popup-close" onClick={() => setShowEditModal(false)}>
-              <h5>X</h5>
-            </div>
-          </div>
-          <form
-            className="profile-section"
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSave();
-            }}
-          >
-            <input
-              type="text"
-              placeholder="First Name"
-              value={editData.firstName || ""}
-              onChange={(e) => setEditData({ ...editData, firstName: e.target.value })}
-            />
-            <input
-              type="text"
-              placeholder="Last Name"
-              value={editData.lastName || ""}
-              onChange={(e) => setEditData({ ...editData, lastName: e.target.value })}
-            />
-            <input
-              type="text"
-              placeholder="Email"
-              value={editData.email || ""}
-              onChange={(e) => setEditData({ ...editData, email: e.target.value })}
-            />
-            {/* Location dropdown */}
-            <select
-              name="location"
-              value={editData.location || ""}
-              onChange={(e) => setEditData({ ...editData, location: e.target.value })}
-              required
-              style={{
-                padding: "8px",
-                borderRadius: "6px",
-                border: "1px solid #b2c59b",
-                background: "#f5f8fa",
-                marginBottom: "10px"
-              }}
-            >
-              <option value="">Select Location</option>
-              {LOCATIONS.map((loc) => (
-                <option key={loc} value={loc}>{loc}</option>
-              ))}
-            </select>
-            <input
-              type="date"
-              placeholder="Date of Birth"
-              value={editData.dateOfBirth || ""}
-              onChange={(e) => setEditData({ ...editData, dateOfBirth: e.target.value })}
-            />
-            <input
-              type="text"
-              placeholder="Mobile Number"
-              value={editData.mobileNumber || ""}
-              onChange={(e) => setEditData({ ...editData, mobileNumber: e.target.value })}
-            />
-            <input
-              type="password"
-              placeholder="New Password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-            />
-            <input
-              type="password"
-              placeholder="Confirm Password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-            />
-            <button className="profile-btn-save" type="submit">
-              Save Changes
-            </button>
-          </form>
-        </div>
-      )}
     </>
   );
+}
+
+function formatJoinedDate(value) {
+  if (!value) return "—";
+  const date = typeof value.toDate === "function" ? value.toDate() : new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 }

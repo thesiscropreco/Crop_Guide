@@ -3,7 +3,7 @@ import UserGuidesNavbar from "../../components/UserGuidesNavbar";
 import '../../css/UserTechniques.css';
 import Labanos from "../../images/labanos.jpg";
 
-export default function UserTechniques(props) {
+export default function UserTechniques() {
     return (
         <>
             <div className="usertechniques-container">

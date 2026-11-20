@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import profile from "../images/profile.jpg";
-import logo from "../images/newlogo.png";
+import logo from "../images/logoOnly.png";
 
 export default function GuidesNavbar() {
     const [dropdownVisible, setDropdownVisible] = useState(false);
@@ -13,7 +13,7 @@ export default function GuidesNavbar() {
         <>
           <div className="userdash-topnav">
                         <div className="userdash-logo">
-                            <img src={logo} alt=""  style={{width:'100px', height:'50px'}}/>
+                            <img src={logo} alt="Logo" style={{width:'145px', height:'50px', objectFit:'contain'}}/>
                         </div>
                         <div className="userdash-topnav-buttons">
                              <Link to='/usermarket'>

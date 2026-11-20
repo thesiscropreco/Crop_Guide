@@ -1,17 +1,14 @@
 import React, { useState } from "react";
 import "../css/Register.css";
 import { Link, useNavigate } from "react-router-dom";
+import { FaEnvelope, FaEye, FaEyeSlash, FaImage, FaLock, FaMapMarkerAlt, FaPhone, FaUser, FaUsers } from "react-icons/fa";
 
 import { auth, db, storage } from "../firebase.js";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, deleteUser } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
-import {
-  ref as storageRef,
-  uploadBytes,
-  getDownloadURL,
-} from "firebase/storage";
+import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 
-import logo from "../images/newlogo.png";
+import logo from "../images/soflogo.png";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -20,20 +17,23 @@ export default function Register() {
     firstName: "",
     lastName: "",
     email: "",
-    location: "",
     mobile: "",
+    location: "",
+    customLocation: "",
     password: "",
     confirmPassword: "",
   });
 
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [uploading, setUploading] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [showTerms, setShowTerms] = useState(false);
   const [modalAcceptedTerms, setModalAcceptedTerms] = useState(false);
   const [modalAcceptedPrivacy, setModalAcceptedPrivacy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [selectedProofPhoto, setSelectedProofPhoto] = useState(null);
+  const [isRegistering, setIsRegistering] = useState(false);
 
   // Only allow numbers in mobile input
   const handleMobileChange = (e) => {
@@ -47,30 +47,36 @@ export default function Register() {
     setErrorMsg("");
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    setSelectedFile(file || null);
+  const handleProofPhotoChange = (e) => {
+    const file = e.target.files?.[0] || null;
+    setErrorMsg("");
+
+    if (!file) {
+      setSelectedProofPhoto(null);
+      return;
+    }
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setSelectedProofPhoto(null);
+      e.target.value = "";
+      setErrorMsg("Please choose an image file for your proof photo.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setSelectedProofPhoto(null);
+      e.target.value = "";
+      setErrorMsg("Proof photo must be 5 MB or smaller.");
+      return;
+    }
+
+    setSelectedProofPhoto(file);
   };
 
   // Validation helpers
   const isValidMobile = (mobile) => /^09\d{9}$/.test(mobile);
   const isValidEmail = (email) =>
     /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com)$/.test(email);
-
-  const isValidFile = (file) => {
-    if (!file) return false;
-    const allowedTypes = [
-      "application/pdf",
-      "image/png",
-      "image/jpeg",
-      "image/jpg",
-      "image/gif",
-      "image/bmp",
-      "image/webp",
-      "image/svg+xml",
-    ];
-    return allowedTypes.includes(file.type);
-  };
 
  const isStrongPassword = (password) => {
     const minLength = 8;
@@ -117,23 +123,27 @@ export default function Register() {
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    if (isRegistering) return;
 
     const {
       firstName,
       lastName,
       email,
-      location,
       mobile,
+      location,
+      customLocation,
       password,
       confirmPassword,
     } = formData;
 
+   
     if (
       !firstName.trim() ||
       !lastName.trim() ||
       !email.trim() ||
-      !location.trim() ||
       !mobile.trim() ||
+      !location ||
+      (location === "Other" && !customLocation.trim()) ||
       !password.trim() ||
       !confirmPassword.trim()
     ) {
@@ -148,16 +158,6 @@ export default function Register() {
 
     if (!isValidEmail(email.trim())) {
       setErrorMsg("Email must be a valid @gmail.com or @yahoo.com address.");
-      return;
-    }
-
-    if (!selectedFile) {
-      setErrorMsg("Please upload a documentation image or PDF.");
-      return;
-    }
-
-    if (!isValidFile(selectedFile)) {
-      setErrorMsg("File must be an image or PDF.");
       return;
     }
 
@@ -177,6 +177,9 @@ export default function Register() {
       return;
     }
 
+    setIsRegistering(true);
+    let createdUser = null;
+
     try {
       const userCredential = await createUserWithEmailAndPassword(
         auth,
@@ -184,26 +187,17 @@ export default function Register() {
         password
       );
       const user = userCredential.user;
+      createdUser = user;
 
-      let uploadedFileURL = "";
-      if (selectedFile) {
-        setUploading(true);
-        const path = `registration_docs/${user.uid}/${selectedFile.name}`;
-        const fileRef = storageRef(storage, path);
-        await uploadBytes(fileRef, selectedFile);
-        uploadedFileURL = await getDownloadURL(fileRef);
-        setUploading(false);
-      }
-
+     
       await setDoc(doc(db, "users", user.uid), {
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         email: email.trim(),
-        location,
         mobile: mobile.trim(),
+        location: location === "Other" ? customLocation.trim() : location,
         status: "Pending",
         createdAt: new Date(),
-        ...(uploadedFileURL && { documentationURL: uploadedFileURL }),
       });
 
       alert(
@@ -213,17 +207,27 @@ export default function Register() {
     } catch (error) {
       console.error("Error during registration:", error);
 
+      if (createdUser && !error.code?.startsWith("auth/")) {
+        try {
+          await deleteUser(createdUser);
+        } catch (cleanupError) {
+          console.error("Failed to clean up incomplete registration:", cleanupError);
+        }
+      }
+
       if (error.code === "auth/email-already-in-use") {
         setErrorMsg("This email is already registered. Please log in instead.");
       } else if (error.code === "auth/invalid-email") {
         setErrorMsg("Invalid email format. Please check your email address.");
       } else if (error.code === "auth/weak-password") {
         setErrorMsg("Password is too weak. Please choose a stronger one.");
+      } else if (error.code?.startsWith("storage/")) {
+        setErrorMsg("Proof photo upload failed. Please try again.");
       } else {
         setErrorMsg("Registration failed: " + error.message);
       }
-
-      setUploading(false);
+    } finally {
+      setIsRegistering(false);
     }
   };
 
@@ -254,204 +258,227 @@ export default function Register() {
 
   return (
     <div className="register-container">
-      <div className="register-left-container">
-        <img src={logo} alt="FarmTech Logo" className="register-logo" />
-        <div className="register-left-title">
-          <h1 className="register-title">Get Started</h1>
-          <p className="register-subtitle">
-            Welcome to <strong>FarmTech</strong> Farmer's Dashboard
+      <header className="register-header">
+        <Link className="register-brand" to="/" aria-label="Home">
+          <img src={logo} alt="Logo" />
+        </Link>
+        <p className="register-tagline">Better Data. Healthier Crops. A sustainable Future.</p>
+      </header>
+
+      <main className="register-main">
+        <section className="register-intro" aria-label="Welcome">
+          <p className="register-eyebrow">Welcome to</p>
+          <h1><span>Crops</span><strong>Guide</strong></h1>
+          <p className="register-motto">Smart Agriculture, Greater Harvest</p>
+          <p className="register-description">
+            Track your farm's data, get personalized recommendation, and make better decisions for a healthier and more productive harvest.
           </p>
-        </div>
-        <form onSubmit={handleRegister} noValidate className="register-form">
-          <div className="register-fields-grid">
-            <div className="register-input-group">
-              <input
-                type="text"
-                name="firstName"
-                placeholder="First Name"
-                value={formData.firstName}
-                onChange={handleChange}
-                required
-                className="register-input"
-              />
-              <input
-                type="email"
-                name="email"
-                placeholder="Email"
-                value={formData.email}
-                onChange={handleChange}
-                required
-                className="register-input"
-              />
-              <input
-                type="text"
-                name="mobile"
-                placeholder="Mobile (09#########)"
-                value={formData.mobile}
-                onChange={handleMobileChange}
-                required
-                maxLength={11}
-                inputMode="numeric"
-                pattern="[0-9]*"
-                autoComplete="off"
-                className="register-input"
-              />
-              <input
-                type="password"
-                name="confirmPassword"
-                placeholder="Confirm Password"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                required
-                className="register-input"
-              />
-            </div>
-            <div className="register-input-group">
-              <input
-                type="text"
-                name="lastName"
-                placeholder="Last Name"
-                value={formData.lastName}
-                onChange={handleChange}
-                required
-                className="register-input"
-              />
-              <select
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                required
-                className="register-select"
-              >
-                <option value="" disabled>
-                  Location
-                </option>
-                <option value="Alfonso">Alfonso</option>
-                <option value="Amadeo">Amadeo</option>
-                <option value="Bacoor">Bacoor</option>
-                <option value="Carmona">Carmona</option>
-                <option value="Cavite City">Cavite City</option>
-                <option value="Dasmariñas">Dasmariñas</option>
-                <option value="General Emilio Aguinaldo">General Emilio Aguinaldo</option>
-                <option value="General Mariano Alvarez">General Mariano Alvarez</option>
-                <option value="General Trias">General Trias</option>
-                <option value="Imus">Imus</option>
-                <option value="Indang">Indang</option>
-                <option value="Kawit">Kawit</option>
-                <option value="Magallanes">Magallanes</option>
-                <option value="Maragondon">Maragondon</option>
-                <option value="Mendez">Mendez</option>
-                <option value="Naic">Naic</option>
-                <option value="Noveleta">Noveleta</option>
-                <option value="Rosario">Rosario</option>
-                <option value="Silang">Silang</option>
-                <option value="Tagaytay">Tagaytay</option>
-                <option value="Tanza">Tanza</option>
-                <option value="Ternate">Ternate</option>
-                <option value="Trece Martires">Trece Martires</option>
-              </select>
-             <div className="password-input-container">
-                <input
-                  type="password"
-                  name="password"
-                  placeholder="Password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  required
-                  className="register-input"
-                />
-                {formData.password && (
-                  <div className="password-strength-container">
-                    <div className="password-strength-bar">
-                      <div 
-                        className="password-strength-fill"
-                        style={{
-                          width: `${getPasswordStrength(formData.password)}%`,
-                          backgroundColor: getPasswordStrengthColor(getPasswordStrength(formData.password))
-                        }}
-                      ></div>
-                    </div>
-                    <div className="password-requirements">
-                      {getPasswordStrengthFeedback(formData.password).map((req, index) => (
-                        <div 
-                          key={index} 
-                          className={`requirement ${req.test ? 'met' : 'unmet'}`}
-                        >
-                          <span className="requirement-icon">
-                            {req.test ? '✓' : '✗'}
-                          </span>
-                          <span className="requirement-text">{req.text}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-              <div className="file-input-container">
-                <label
-                  htmlFor="documentation"
-                  className="file-input-label"
-                >
-                  Documentation (Image or PDF)
-                </label>
-                <input
-                  id="documentation"
-                  type="file"
-                  accept=".pdf,image/*"
-                  onChange={handleFileChange}
-                  required
-                  className="register-file-input"
-                />
-              </div>
-            </div>
-          </div>
-                <div className="terms-section">
-            <div className="terms-checkbox-container">
-              <input
-                id="terms"
-                type="checkbox"
-                checked={acceptedTerms && acceptedPrivacy}
-                onChange={handleMainTermsChange}
-                className="terms-checkbox"
-              />
-              <label htmlFor="terms" className="terms-label">
-                I agree to the{" "}
-                <a
-                  href="#"
-                  className="terms-link"
-                  onClick={handleOpenModal}
-                >
-                  Terms & Conditions and Data Privacy
-                </a>
-              </label>
+        </section>
+
+        <section className="register-panel" aria-label="Create your account">
+          <div className="register-tabs" aria-label="Account options">
+            <Link className="register-tab" to="/userlogin">
+              <FaUser aria-hidden="true" />
+              <span>Login</span>
+            </Link>
+            <span className="register-tab-divider" aria-hidden="true" />
+            <div className="register-tab register-tab-active" aria-current="page">
+              <FaUsers aria-hidden="true" />
+              <span>Sign Up</span>
             </div>
           </div>
 
-          {errorMsg && (
-            <div className="error-message">
-              {errorMsg}
-            </div>
-          )}
-          <button
-            className="register-submit-btn"
-            type="submit"
-            disabled={uploading}
-          >
-            {uploading ? "Registering…" : "Register"}
-          </button>
-          <div className="login-redirect">
-            <span className="login-redirect-text">Already have an account?</span>
-            <Link
-              to="/userlogin"
-              className="login-redirect-link"
-            >
-              Log in
-            </Link>
+          <div className="register-panel-content">
+            <p className="register-panel-subtitle">Create your account and start managing your farm today.</p>
+            <form onSubmit={handleRegister} noValidate className="register-form">
+              <div className="register-fields-list">
+                <label className="register-field">
+                  <FaUser aria-hidden="true" />
+                  <input
+                    type="text"
+                    name="firstName"
+                    placeholder="First Name"
+                    autoComplete="given-name"
+                    value={formData.firstName}
+                    onChange={handleChange}
+                    required
+                  />
+                </label>
+                <label className="register-field">
+                  <FaUser aria-hidden="true" />
+                  <input
+                    type="text"
+                    name="lastName"
+                    placeholder="Last Name"
+                    autoComplete="family-name"
+                    value={formData.lastName}
+                    onChange={handleChange}
+                    required
+                  />
+                </label>
+                <label className="register-field">
+                  <FaEnvelope aria-hidden="true" />
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="Email Address"
+                    autoComplete="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                  />
+                </label>
+                <label className="register-field">
+                  <FaPhone aria-hidden="true" />
+                  <input
+                    type="tel"
+                    name="mobile"
+                    placeholder="Phone Number (09#########)"
+                    autoComplete="tel-national"
+                    value={formData.mobile}
+                    onChange={handleMobileChange}
+                    required
+                    maxLength={11}
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                  />
+                </label>
+                <label className="register-field">
+                  <FaMapMarkerAlt aria-hidden="true" />
+                  <select
+                    name="location"
+                    value={formData.location}
+                    onChange={handleChange}
+                    required
+                    aria-label="Address or Location"
+                  >
+                    <option value="" disabled>Address or Location</option>
+                    <option value="Sitio Bosoboso">Sitio Bosoboso</option>
+                    <option value="Sitio Paenan">Sitio Paenan</option>
+                    <option value="Sitio Batangas">Sitio Batangas</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </label>
+                {formData.location === "Other" && (
+                  <label className="register-field">
+                    <FaMapMarkerAlt aria-hidden="true" />
+                    <input
+                      type="text"
+                      name="customLocation"
+                      placeholder="Enter your address or location"
+                      autoComplete="street-address"
+                      value={formData.customLocation}
+                      onChange={handleChange}
+                      required
+                    />
+                  </label>
+                )}
+                <div className="register-password-field">
+                  <label className="register-field">
+                    <FaLock aria-hidden="true" />
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      name="password"
+                      placeholder="Password"
+                      autoComplete="new-password"
+                      value={formData.password}
+                      onChange={handleChange}
+                      required
+                    />
+                    <button
+                      className="register-password-toggle"
+                      type="button"
+                      onClick={() => setShowPassword((visible) => !visible)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                    >
+                      {showPassword ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
+                    </button>
+                  </label>
+                  {formData.password && (
+                    <div className="password-strength-container">
+                      <div className="password-strength-bar">
+                        <div
+                          className="password-strength-fill"
+                          style={{
+                            width: `${getPasswordStrength(formData.password)}%`,
+                            backgroundColor: getPasswordStrengthColor(getPasswordStrength(formData.password))
+                          }}
+                        />
+                      </div>
+                      <div className="password-requirements">
+                        {getPasswordStrengthFeedback(formData.password).map((req, index) => (
+                          <span key={index} className={`requirement ${req.test ? "met" : "unmet"}`}>
+                            {req.text}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <label className="register-field">
+                  <FaLock aria-hidden="true" />
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    name="confirmPassword"
+                    placeholder="Confirm Password"
+                    autoComplete="new-password"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    required
+                  />
+                  <button
+                    className="register-password-toggle"
+                    type="button"
+                    onClick={() => setShowConfirmPassword((visible) => !visible)}
+                    aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                  >
+                    {showConfirmPassword ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
+                  </button>
+                </label>
+                <label className="register-document-field">
+                  <FaImage aria-hidden="true" />
+                  <span>
+                    {selectedProofPhoto
+                      ? selectedProofPhoto.name
+                      : "Upload proof photo (JPG, PNG, WEBP - max 5 MB)"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleProofPhotoChange}
+                    aria-label="Upload proof photo"
+                  />
+                </label>
+              </div>
+
+              <div className="register-consent">
+                <input
+                  id="terms"
+                  type="checkbox"
+                  checked={acceptedTerms && acceptedPrivacy}
+                  onChange={handleMainTermsChange}
+                />
+                <label htmlFor="terms">
+                  I agree to the <a href="#terms" onClick={handleOpenModal}>Terms of Services</a> and <a href="#privacy" onClick={handleOpenModal}>Privacy Policy</a>.
+                </label>
+              </div>
+
+              {errorMsg && <div className="register-error-message" role="alert">{errorMsg}</div>}
+              <button className="register-submit-btn" type="submit" disabled={isRegistering}>
+                {isRegistering ? "Creating Account..." : "Create Account"} <span aria-hidden="true">→</span>
+              </button>
+            </form>
+            <p className="register-login-prompt">
+              Already have an account? <Link to="/userlogin">Login</Link>
+            </p>
           </div>
-        </form>
-      </div>
-      <div className="register-right-container">
-     
+        </section>
+      </main>
+
+      <div className="register-landscape" aria-hidden="true">
+        <span className="register-sun" />
+        <span className="register-hill register-hill-back" />
+        <span className="register-hill register-hill-front" />
       </div>
 
       {/* Terms & Conditions Modal */}
@@ -476,7 +503,7 @@ export default function Register() {
               <div className="terms-section-modal">
                 <h3>Data Privacy Notice</h3>
                 <ul>
-                  <li>Your personal information (name, email, location, mobile, and documentation) will be collected and used solely for the purpose of verifying your identity and providing you access to FarmTech services.</li>
+                  <li>Your personal information (name, email, and mobile number) will be collected and used to create your account and provide access to the platform.</li>
                   <li>Your data will not be shared with third parties without your consent, except as required by law.</li>
                   <li>We implement appropriate security measures to protect your personal information.</li>
                   <li>You have the right to access, correct, or delete your personal data at any time.</li>
@@ -490,7 +517,7 @@ export default function Register() {
                   <li>Your account will be subject to admin approval before access is granted.</li>
                   <li>You are responsible for maintaining the confidentiality of your account credentials.</li>
                   <li>Any misuse of the platform may result in suspension or termination of your account.</li>
-                  <li>FarmTech reserves the right to update these terms at any time.</li>
+                  <li>The platform reserves the right to update these terms at any time.</li>
                   <li>You must be at least 18 years old to register for an account.</li>
                   <li>The platform is provided "as is" without warranties of any kind.</li>
                 </ul>

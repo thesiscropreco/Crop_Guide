@@ -2,15 +2,12 @@ import React, { useState, useEffect, useMemo } from "react";
 import "../css/Userdash.css";
 import weather from "../images/cloudy.png";
 import Navbar from "../components/Navbar.jsx";
-import { useNavigate } from "react-router-dom";
 
 import {
   collection,
   getDocs,
   query,
   where,
-  doc,
-  getDoc,
 } from "firebase/firestore";
 import { db } from "../firebase.js";
 
@@ -28,21 +25,9 @@ import {
   Legend,
 } from "recharts";
 
-const harvestData = [
-  { crop: "Tomato", kilos: 120 },
-  { crop: "Garlic", kilos: 85 },
-  { crop: "Cabbage", kilos: 60 },
-  { crop: "Pumpkin", kilos: 40 },
-  { crop: "Onion", kilos: 30 },
-];
-
 const pieColors = ["#4c6824", "#88a453", "#c8d6af", "#f4e285", "#f7b05b"];
 
 export default function UserDash() {
-  const navigate = useNavigate();
-
-  const [showModal, setShowModal] = useState(false);
-  const [selectedCrop, setSelectedCrop] = useState(null);
   const [forecastData, setForecastData] = useState([]);
   const [recommendedCrops, setRecommendedCrops] = useState([]);
   const [cropsFromDB, setCropsFromDB] = useState([]);
@@ -53,7 +38,7 @@ export default function UserDash() {
 
 
   // Soil ranges by location (unchanged)
-  const locationSoilData = {
+  const locationSoilData = useMemo(() => ({
     Alfonso: {
       N: [44.6, 49.6],
       P: [19.2, 29.2],
@@ -198,7 +183,7 @@ export default function UserDash() {
       K: [93.5, 123.5],
       pH: [5.4, 6.0],
     },
-  };
+  }), []);
 
 useEffect(() => {
   const uid = localStorage.getItem("user_uid");
@@ -301,7 +286,9 @@ useEffect(() => {
     return num >= softMin && num <= softMax;
   };
 
-  const matchRecommendedCrops = () => {
+  useEffect(() => {
+    if (cropsFromDB.length === 0 || forecastData.length === 0 || !selectedLocation) return;
+
     const todayWeather = forecastData[0] || {};
     const temperature = todayWeather?.temp?.day ?? 30;
     const humidity = todayWeather?.humidity ?? 70;
@@ -333,13 +320,7 @@ useEffect(() => {
     });
 
     setRecommendedCrops(matches);
-  };
-
-  useEffect(() => {
-    if (cropsFromDB.length > 0 && forecastData.length > 0 && selectedLocation) {
-      matchRecommendedCrops();
-    }
-  }, [cropsFromDB, forecastData, selectedLocation]);
+  }, [cropsFromDB, forecastData, locationSoilData, selectedLocation]);
 
   return (
     <>

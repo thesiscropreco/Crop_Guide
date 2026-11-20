@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import profile from "../images/profile.jpg";
-import logo from "../images/newlogo.png";
+import logo from "../images/logoOnly.png";
 import { db } from "../firebase.js";
 import { doc, onSnapshot, getDoc } from "firebase/firestore";
 
@@ -34,7 +34,7 @@ export default function Navbar() {
           <img
             src={logo}
             alt="Logo"
-            style={{ width: "100px", height: "50px" }}
+            style={{ width: "145px", height: "50px", objectFit: "contain" }}
           />
         </div>
 

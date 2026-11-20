@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import logo from "../images/newlogo.png";
 import DefaultPic from "../assets/default-profile.png";
 import { db, auth } from "../firebase.js";
-import { doc, onSnapshot, collection, addDoc, serverTimestamp, getDoc } from "firebase/firestore";
+import { doc, onSnapshot, collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { signOut } from "firebase/auth";
 
 export default function ProfileNavbar() {

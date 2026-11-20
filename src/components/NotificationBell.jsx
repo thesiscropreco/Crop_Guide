@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { FaBell } from "react-icons/fa";
 import "../css/Userdash.css"; // Ensure this CSS file has the correct styles
+import {
+  clearNotifications,
+  getNotificationState,
+  markNotificationsRead,
+  pushBrowserNotification,
+  pushInAppNotification,
+  subscribeToNotifications,
+} from "./notificationStore.js";
 
 // Helper function to format time
 function formatTime(date) {
@@ -9,39 +17,10 @@ function formatTime(date) {
     : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
-// Global state para sa notifications (para sa single source of truth)
-let globalNotifications = JSON.parse(localStorage.getItem("global_notifications") || "[]");
-let globalUnreadCount = Number(localStorage.getItem("global_unread_count") || 0);
-let listeners = [];
-
-function updateGlobalState() {
-  localStorage.setItem("global_notifications", JSON.stringify(globalNotifications));
-  localStorage.setItem("global_unread_count", globalUnreadCount);
-  listeners.forEach(listener => listener({ notifications: globalNotifications, unreadCount: globalUnreadCount }));
-}
-
-export function pushInAppNotification(title, message) {
-  const newNotification = {
-    id: Date.now(),
-    title,
-    message,
-    time: new Date().toLocaleTimeString(),
-  };
-  globalNotifications = [newNotification, ...globalNotifications];
-  globalUnreadCount++;
-  updateGlobalState();
-}
-
-export function pushBrowserNotification(title, message) {
-  if ("Notification" in window && Notification.permission === "granted") {
-    new Notification(title, { body: message });
-  }
-}
-
 export function NotificationBell() {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
-  const [notifications, setNotifications] = useState(globalNotifications);
-  const [unreadCount, setUnreadCount] = useState(globalUnreadCount);
+  const [notifications, setNotifications] = useState(() => getNotificationState().notifications);
+  const [unreadCount, setUnreadCount] = useState(() => getNotificationState().unreadCount);
   const [showConfirm, setShowConfirm] = useState(false);
   const [showSetTimeModal, setShowSetTimeModal] = useState(false);
   const [notifTitle, setNotifTitle] = useState("");
@@ -66,16 +45,12 @@ export function NotificationBell() {
       setNotifications(notifications);
       setUnreadCount(unreadCount);
     };
-    listeners.push(listener);
-    return () => {
-      listeners = listeners.filter(l => l !== listener);
-    };
+    return subscribeToNotifications(listener);
   }, []);
 
   useEffect(() => {
     if (isNotifOpen) {
-      globalUnreadCount = 0;
-      updateGlobalState();
+      markNotificationsRead();
     }
   }, [isNotifOpen]);
 
@@ -176,9 +151,7 @@ export function NotificationBell() {
                   <p className="userdash-notif-confirm-desc">This action cannot be undone.</p>
                   <div className="userdash-notif-confirm-btns">
                     <button className="userdash-notif-confirm-btn-yes" onClick={() => {
-                        globalNotifications = [];
-                        globalUnreadCount = 0;
-                        updateGlobalState();
+                      clearNotifications();
                         setShowConfirm(false);
                     }}>Yes, Clear</button>
                     <button className="userdash-notif-confirm-btn-cancel" onClick={() => setShowConfirm(false)}>Cancel</button>

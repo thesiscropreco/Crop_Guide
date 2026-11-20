@@ -2,13 +2,16 @@ import React, { useState } from "react";
 import "../css/Forgot.css";
 import { sendPasswordResetEmail } from "firebase/auth";
 import { auth } from "../firebase";
-import logo from "../images/newlogo.png";
+import { Link } from "react-router-dom";
+import { FaArrowRight, FaEnvelope } from "react-icons/fa";
+import logo from "../images/soflogo.png";
 
 export default function Forgot() {
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState("");
 
-    const handlePasswordReset = async () => {
+    const handlePasswordReset = async (event) => {
+        event.preventDefault();
         if (!email.trim()) {
             setMessage("Please enter your email address.");
             return;
@@ -30,36 +33,49 @@ export default function Forgot() {
     };
 
     return (
-        <>
-            <div className="forgot-container">
-                <div className="forgot-left">
-                    <div className="forgot-title-container">
-                        
-                    </div>
-                    <div className="forgot-left-content">
-                        <h1>Forgot Password?</h1>
-                        <p>Enter your email address to reset your password</p>
-                        <div className="forgot-left-input">
+        <main className="forgot-container">
+            <header className="forgot-header">
+                <Link className="forgot-brand" to="/userlogin" aria-label="Back to login">
+                    <img src={logo} alt="CropsGuide" />
+                </Link>
+                <p className="forgot-tagline">Better Data. Healthier Crops. A sustainable Future.</p>
+            </header>
+
+            <div className="forgot-main">
+                <section className="forgot-intro" aria-labelledby="forgot-title">
+                    <p className="forgot-eyebrow">Forgot Password</p>
+                    <h1 id="forgot-title">Reset Your<br />Password</h1>
+                    <p className="forgot-description">
+                        Don’t worry! It happens. Enter your email address and we’ll send you a link to reset your password.
+                    </p>
+                </section>
+
+                <section className="forgot-panel" aria-labelledby="forgot-panel-title">
+                    <div className="forgot-icon" aria-hidden="true"><FaEnvelope /></div>
+                    <h2 id="forgot-panel-title">Enter your Email Address</h2>
+                    <p className="forgot-panel-subtitle">We’ll send you a password reset link to your email</p>
+
+                    <form className="forgot-form" onSubmit={handlePasswordReset}>
+                        <label className="forgot-email-field">
+                            <FaEnvelope aria-hidden="true" />
                             <input
                                 type="email"
-                                placeholder="Enter your Email"
+                                placeholder="Email Address"
+                                autoComplete="email"
                                 value={email}
-                                onChange={(e) => setEmail(e.target.value)}
+                                onChange={(event) => setEmail(event.target.value)}
+                                required
                             />
-                        </div>
-                        <div className="forgot-button">
-                            <button className="forgot-reset-btn" onClick={handlePasswordReset}>
-                                Verify
-                            </button>
-                        </div>
-                        {message && <p className="forgot-message">{message}</p>}
-                    </div>
-                </div>
-                <div className="forgot-right">
-                    <img src={logo} alt="Farmtech Logo" 
-                    style={{ height: "100px", objectFit: "contain" }} />
-                </div>
+                        </label>
+                        <button className="forgot-reset-btn" type="submit">
+                            Send Reset Link 
+                        </button>
+                    </form>
+
+                    {message && <p className="forgot-message" role="status">{message}</p>}
+                    <p className="forgot-login-link">Remember your password? <Link to="/userlogin">Login</Link></p>
+                </section>
             </div>
-        </>
+        </main>
     );
 }

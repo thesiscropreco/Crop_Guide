@@ -1,18 +1,37 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  FaAppleAlt,
+  FaCarrot,
+  FaChevronRight,
+  FaFlask,
+  FaLeaf,
+  FaLightbulb,
+  FaSeedling,
+  FaSearch,
+  FaThermometerHalf,
+  FaTint,
+} from "react-icons/fa";
 
 import GuidesNavbar from "../components/Navbar.jsx";
-import GuidesCard from "../components/GuidesCard";
 import "../css/Guides.css";
 import { NotificationBell } from "../components/NotificationBell.jsx";
 
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase.js";
 import UserNavbar from "../components/UserNavbar.jsx";
+import FarmBG from "../images/FarmBG.png";
+
+function getCategoryIcon(category) {
+  const normalizedCategory = category.toLowerCase();
+  if (normalizedCategory.includes("fruit")) return FaAppleAlt;
+  if (normalizedCategory.includes("root")) return FaCarrot;
+  if (normalizedCategory.includes("grain") || normalizedCategory.includes("legume")) return FaSeedling;
+  return FaLeaf;
+}
 
 export default function Guides() {
   const navigate = useNavigate();
-  const [userId, setUserId] = useState(null);
 
   useEffect(() => {
     const uid = localStorage.getItem("user_uid");
@@ -20,43 +39,69 @@ export default function Guides() {
       navigate("/", { replace: true });
       return;
     }
-    setUserId(uid);
   }, [navigate]);
 
   const [guides, setGuides] = useState([]);
   const [selectedGuide, setSelectedGuide] = useState(null);
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedCategory, setSelectedCategory] = useState("Vegetables");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   
   const [currentPage, setCurrentPage] = useState(1);
-  const guidesPerPage = 5;
+  const guidesPerPage = 4;
 
   useEffect(() => {
     async function loadGuides() {
-      const snap = await getDocs(collection(db, "guide_data"));
-      const data = snap.docs.map((d) => {
-        const payload = d.data();
-        return { 
-          id: d.id, 
-          ...payload,
-          category: payload.category || "N/A" 
-        };
-      });
-      setGuides(data);
+      try {
+        const snap = await getDocs(collection(db, "guide_data"));
+        const data = snap.docs.map((d) => {
+          const payload = d.data();
+          return {
+            id: d.id,
+            ...payload,
+            category: payload.category || "N/A",
+          };
+        });
+        setGuides(data);
+        setLoadError("");
+      } catch (error) {
+        console.error("loadGuides:", error);
+        setLoadError("Crop guides could not be loaded. Please try again later.");
+      } finally {
+        setLoading(false);
+      }
     }
     loadGuides();
   }, []);
 
-  const categories = ["All", ...new Set(guides.map(guide => guide.category).filter(cat => cat && cat !== "N/A"))];
+  const preferredCategories = [
+    { label: "All Crops", icon: FaLeaf },
+    { label: "Vegetables", icon: FaLeaf },
+    { label: "Fruits", icon: FaAppleAlt },
+    { label: "Grains", icon: FaSeedling },
+    { label: "Legumes", icon: FaSeedling },
+    { label: "Root Crops", icon: FaCarrot },
+    { label: "Herbs", icon: FaLeaf },
+  ];
+
+  const categories = Array.from(
+    new Set([
+      ...preferredCategories.map((item) => item.label),
+      ...guides.map((guide) => guide.category).filter((cat) => cat && cat !== "N/A"),
+    ])
+  );
 
   const filteredGuides = guides.filter((guide) => {
-    const matchesSearch = 
-      guide.title?.toLowerCase().includes(search.toLowerCase()) ||
-      guide.crop_type?.toLowerCase().includes(search.toLowerCase());
-    
-    const matchesCategory = 
-      selectedCategory === "All" || guide.category === selectedCategory;
-    
+    const normalizedSearch = search.trim().toLowerCase();
+    const matchesSearch =
+      !normalizedSearch ||
+      guide.title?.toLowerCase().includes(normalizedSearch) ||
+      guide.crop_type?.toLowerCase().includes(normalizedSearch);
+
+    const normalizedCategory = selectedCategory === "All Crops" ? "All" : selectedCategory;
+    const matchesCategory = normalizedCategory === "All" || guide.category === selectedCategory;
+
     return matchesSearch && matchesCategory;
   });
 
@@ -82,141 +127,169 @@ export default function Guides() {
 
         <div className="guides-content">
           {/* Header Section */}
-          <div className="guides-header">
-            <div className="guides-header-content">
-              <h2 className="guides-page-title">Guides and Techniques</h2>
-              <div className="header-right">
-                <NotificationBell />
-                <UserNavbar />
-              </div>
-            </div>
+        <div className="guides-header">
+          <div className="guides-header-copy">
+            <h1 className="guides-page-title">Crop Guide</h1>
+            <p>Track your farm’s data, growth, and harvest history in one place.</p>
           </div>
-          
-          {/* Enhanced Search and Filter Controls */}
-          <div className="guides-controls">
+          <div className="guides-header-actions">
+            <NotificationBell />
+            <UserNavbar />
+          </div>
+        </div>
+
+        <div className="guides-layout">
+          <label className="guides-search">
+            <FaSearch aria-hidden="true" />
+            <span className="visually-hidden">Search for a crop</span>
             <input
-              className="guides-search-bar"
-              type="text"
-              placeholder=" Search for guides and techniques..."
+              type="search"
+              placeholder="Select for crop..."
               value={search}
-              onChange={(e) => handleFilterChange(e.target.value, selectedCategory)}
+              onChange={(event) => handleFilterChange(event.target.value, selectedCategory)}
             />
-            <select
-              className="guides-category-filter"
-              value={selectedCategory}
-              onChange={(e) => handleFilterChange(search, e.target.value)}
-            >
-              {categories.map((category) => (
-                <option key={category} value={category}>
-                  {category === "All" ? " All Categories" : 
-                   category === "vegetables" ? " Vegetables" :
-                   category === "fruits" ? " Fruits" : 
-                   ` ${category}`}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Results Summary */}
-          <div className="guides-summary">
-            <p>
-               Showing {indexOfFirstGuide + 1}-{Math.min(indexOfLastGuide, filteredGuides.length)} of {filteredGuides.length} guide{filteredGuides.length !== 1 ? 's' : ''}
-              {selectedCategory !== "All" && ` in ${selectedCategory}`}
-              {search && ` matching "${search}"`}
-            </p>
-          </div>
-
-          <div className="guides-cards-container">
-            <div className="guides-cards-list">
-              {currentGuides.length > 0 ? (
-                currentGuides.map((guide, index) => (
-                <div
-                  key={guide.id}
-                  className="guides-card-wrapper"
-                  onClick={() => setSelectedGuide(guide)}
-                  style={{ animationDelay: `${index * 0.1}s` }}
+          </label>
+          <aside className="guides-sidebar" aria-label="Crop guide filters">
+            <nav className="guides-category-list" aria-label="Crop categories">
+              {preferredCategories.map(({ label, icon: Icon }) => (
+                <button
+                  key={label}
+                  className={`guides-category-button${selectedCategory === label ? " active" : ""}`}
+                  onClick={() => handleFilterChange(search, label)}
+                  aria-pressed={selectedCategory === label}
                 >
-                  <div className="guide-card-container">
-                    <div className="guide-category-badge">
-                      <span className={`category-badge ${guide.category?.toLowerCase() || 'unknown'}`}>
-                        {guide.category || 'General'}
-                      </span>
-                    </div>
-                    <img
-                      src={guide.imgURL}
-                      alt={guide.title}
-                      className="crop-image"
-                      onError={(e) => {
-                        e.target.src = '/src/images/fa.jpg'; // Fallback image
-                      }}
-                    />
-                    <div style={{ padding: '1rem' }}>
-                      <h4 className="crop-name">{guide.title}</h4>
-                    </div>
-                    <div className="guide-card-footer">
-                      <div className="guide-crop-type">
-                        {guide.crop_type || 'Agricultural Guide'}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <div className="no-guides-found">
-                <h3>🔍 No guides found</h3>
-                <p>No guides match your current search and filter criteria.</p>
-                <button 
-                  className="reset-filters-btn"
-                  onClick={() => handleFilterChange("", "All")}
-                >
-                  🔄 Reset Filters
+                  <Icon aria-hidden="true" />
+                  <span>{label}</span>
                 </button>
-              </div>
-            )}
-          </div>
-          
-          {/* Pagination Controls */}
-          {filteredGuides.length > guidesPerPage && (
-            <div className="pagination">
-              <button
-                className="pagination-btn"
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1}
-              >
-                Previous
-              </button>
-              
-              <div className="pagination-numbers">
-                {Array.from({ length: totalPages }, (_, i) => (
-                  <button
-                    key={i + 1}
-                    className={`pagination-number ${
-                      currentPage === i + 1 ? 'active' : ''
-                    }`}
-                    onClick={() => handlePageChange(i + 1)}
-                  >
-                    {i + 1}
-                  </button>
-                ))}
-              </div>
-              
-              <button
-                className="pagination-btn"
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
-              >
-                Next
-              </button>
+              ))}
+            </nav>
+          </aside>
+
+          <main className="guides-main">
+            <div className="guides-main-heading">
+              <h2>{selectedCategory === "All" ? "Popular Crops" : selectedCategory}</h2>
+              <span>{filteredGuides.length} guide{filteredGuides.length !== 1 ? "s" : ""}</span>
             </div>
-          )}
+
+            {loadError ? (
+              <div className="no-guides-found" role="alert">{loadError}</div>
+            ) : loading ? (
+              <p className="guides-loading" role="status">Loading crop guides...</p>
+            ) : (
+              <>
+                <div className="guides-cards-list">
+                  {currentGuides.length > 0 ? (
+                    currentGuides.map((guide, index) => (
+                      <article
+                        key={guide.id}
+                        className="guides-card-wrapper"
+                        onClick={() => setSelectedGuide(guide)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            setSelectedGuide(guide);
+                          }
+                        }}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Open ${guide.title} crop guide`}
+                        style={{ animationDelay: `${index * 0.1}s` }}
+                      >
+                        <div className="guide-card-container">
+                          <img
+                            src={guide.imgURL || FarmBG}
+                            alt={guide.title || "Crop"}
+                            className="crop-image"
+                            onError={(event) => {
+                              event.currentTarget.src = FarmBG;
+                            }}
+                          />
+                          <div className="guide-card-body">
+                            <h3 className="crop-name">{guide.title}</h3>
+                            <p className="guide-description">
+                              {guide.description || guide.crop_type || "Open this guide to learn more about growing this crop."}
+                            </p>
+                            <div className="guide-crop-details">
+                              {guide.temperature && (
+                                <span><FaThermometerHalf aria-hidden="true" />Temperature {guide.temperature}</span>
+                              )}
+                              {guide.humidity && (
+                                <span><FaTint aria-hidden="true" />Humidity {guide.humidity}</span>
+                              )}
+                              {(guide.soil_ph || guide.ph) && (
+                                <span><FaFlask aria-hidden="true" />Soil pH {guide.soil_ph || guide.ph}</span>
+                              )}
+                            </div>
+                            <span className="guide-view-button">
+                              View Guide <FaChevronRight aria-hidden="true" />
+                            </span>
+                          </div>
+                        </div>
+                      </article>
+                    ))
+                  ) : (
+                    <div className="no-guides-found">
+                      <h3>No crops found</h3>
+                      <p>No guides match your current search and category.</p>
+                      <button
+                        className="reset-filters-btn"
+                        onClick={() => handleFilterChange("", "All")}
+                      >
+                        Reset filters
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {filteredGuides.length > guidesPerPage && (
+                  <div className="pagination" aria-label="Crop guide pages">
+                    <button
+                      className="pagination-btn"
+                      onClick={() => handlePageChange(currentPage - 1)}
+                      disabled={currentPage === 1}
+                    >
+                      Previous
+                    </button>
+                    <div className="pagination-numbers">
+                      {Array.from({ length: totalPages }, (_, i) => (
+                        <button
+                          key={i + 1}
+                          className={`pagination-number${currentPage === i + 1 ? " active" : ""}`}
+                          onClick={() => handlePageChange(i + 1)}
+                          aria-current={currentPage === i + 1 ? "page" : undefined}
+                        >
+                          {i + 1}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      className="pagination-btn"
+                      onClick={() => handlePageChange(currentPage + 1)}
+                      disabled={currentPage === totalPages}
+                    >
+                      Next
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+
+            <aside className="guides-quick-tip">
+              <span className="quick-tip-icon"><FaLightbulb aria-hidden="true" /></span>
+              <div>
+                <h2>Quick Tip</h2>
+                <p>Plan ahead for healthier crops. Check each crop’s guide for planting and care requirements before you start.</p>
+              </div>
+            </aside>
+          </main>
         </div>
       </div>
 
       {selectedGuide && (
-        <div className="modal">
-          <div className="modal-content">
+        <div className="guides-modal">
+          <div className="guides-modal-content">
             <button
-              className="close-button"
+              className="guides-close-button"
               onClick={() => setSelectedGuide(null)}
             >
               ×

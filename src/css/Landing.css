@@ -117,29 +117,13 @@ body {
 }
 
 /* Enhanced Logo */
-.landing-logo p {
-    font-size: 2rem;
-    font-weight: 800;
-    background: var(--gradient-primary);
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+.landing-logo img {
+    display: block;
+    width: 180px;
+    height: 56px;
+    object-fit: contain;
     opacity: 0;
     animation: logoReveal 1s ease-out 0.3s forwards;
-    letter-spacing: -0.02em;
-    position: relative;
-}
-
-.landing-logo p::after {
-    content: '';
-    position: absolute;
-    bottom: -4px;
-    left: 0;
-    width: 0;
-    height: 3px;
-    background: var(--gradient-light);
-    border-radius: 2px;
-    animation: logoUnderline 0.8s ease-out 1.3s forwards;
 }
 
 /* Enhanced Navigation Buttons */
@@ -411,7 +395,7 @@ body {
     width: 100%;
     max-width: 500px;
     aspect-ratio: 1;
-    background-image: url('../images/FarmPlant.png');
+    background-image: url('../images/FarmBG.png');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -920,8 +904,9 @@ body {
 }
 
 @media (max-width: 480px) {
-    .landing-logo p {
-        font-size: 1.4rem;
+    .landing-logo img {
+        width: 150px;
+        height: 48px;
     }
     
     .landing-topbar {

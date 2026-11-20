@@ -1,14 +1,26 @@
+// Cropguide
+
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from "react";
 import "../css/Userdash.css";
+import "../css/DeviceTutorial.css";
 import weather from "../images/cloudy.png";
+import FarmBG from "../images/fa.jpg";
+import Squash from "../images/kalabasa.jpg";
+import Mustasa from "../images/mustasa.jpg";
+import Eggplant from "../images/okra.jpg";
+import Cabbage from "../images/cabbage.jpg";
+import Tomato from "../images/tomato.jpg";
+import Radish from "../images/labanos.jpg";
 import Navbar from "../components/Navbar.jsx";
 import { useNavigate } from "react-router-dom";
 import { auth, realtimeDB } from "../firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { ref as dbRef, get as dbGet } from "firebase/database";
-import { FaBell } from "react-icons/fa";
+import { onValue, ref as dbRef } from "firebase/database";
+import { FaArrowRight, FaCalendarAlt, FaChartBar, FaCompress, FaEye, FaFlask, FaMapMarkerAlt, FaSeedling, FaSun, FaThermometerHalf, FaTint, FaWind } from "react-icons/fa";
 import { NotificationBell } from "../components/NotificationBell.jsx";
 import UserNavbar from "../components/UserNavbar.jsx";
+import { pushInAppNotification } from "../components/notificationStore.js";
+import DeviceTutorialModal from "../components/DeviceTutorialModal.jsx";
 
 import {
   collection,
@@ -19,20 +31,6 @@ import {
   getDoc,
 } from "firebase/firestore";
 import { db } from "../firebase.js";
-
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Legend,
-} from "recharts";
 
 // Helpers for tutorial positioning
 const getRect = (el) => (el ? el.getBoundingClientRect() : null);
@@ -113,17 +111,102 @@ function Highlight({ rect }) {
   );
 }
 
-const pieColors = ["#4c6824", "#88a453", "#c8d6af", "#f4e285", "#f7b05b"];
+const cropImageFallbacks = {
+  squash: Squash,
+  pumpkin: Squash,
+  lettuce: Mustasa,
+  mustard: Mustasa,
+  eggplant: Eggplant,
+  cabbage: Cabbage,
+  tomato: Tomato,
+  radish: Radish,
+};
+
+const getCropImage = (cropName) =>
+  cropImageFallbacks[cropName.toLowerCase().trim()] || Squash;
+
+// Placeholder soil values used for every barangay. Replace with real soil test data.
+const DEFAULT_SOIL = { N: [45.0, 50.0], P: [20.0, 30.0], K: [100.0, 130.0], pH: [5.8, 6.4] };
+
+// Coordinates are approximate. Verify on Google Maps for your actual farm sites.
+const BARANGAYS = {
+  "Bagong Nayon":  { lat: 14.6000, lon: 121.1450 },
+  "Beverly Hills": { lat: 14.6100, lon: 121.1700 },
+  Calawis:         { lat: 14.6300, lon: 121.2800 },
+  Cupang:          { lat: 14.5750, lon: 121.1750 },
+  Dalig:           { lat: 14.5700, lon: 121.2000 },
+  "Dela Paz":      { lat: 14.5985, lon: 121.1620 },
+  Inarawan:        { lat: 14.6300, lon: 121.2400 },
+  Mambugan:        { lat: 14.5900, lon: 121.1700 },
+  Mayamot:         { lat: 14.6150, lon: 121.1750 },
+  "Munting Dilaw": { lat: 14.5900, lon: 121.1500 },
+  "San Isidro":    { lat: 14.5870, lon: 121.1640 },
+  "San Jose":      { lat: 14.5950, lon: 121.2050 },
+  "San Juan":      { lat: 14.5700, lon: 121.1800 },
+  "San Luis":      { lat: 14.5560, lon: 121.1600 },
+  "San Roque":     { lat: 14.5860, lon: 121.1760 },
+  "Santa Cruz":    { lat: 14.5800, lon: 121.2100 },
+};
+
+const DEFAULT_LOCATION = "Dela Paz";
+
+// Crop recommendation API (hosted on Render)
+const CROP_API_URL = "https://cropguide-api.onrender.com";
+
+// Wait this long after the last sensor change before calling the API
+const RECOMMENDATION_DEBOUNCE_MS = 1500;
+
+const inRange = (value, [min, max]) => {
+  const num = parseFloat(value);
+  if (isNaN(num)) return false;
+  const rangeWidth = max - min;
+  const softMin = min - rangeWidth * 0.3;
+  const softMax = max + rangeWidth * 0.3;
+  return num >= softMin && num <= softMax;
+};
+
+function formatTime(date) {
+  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+const pushBrowserNotification = (title, message) => {
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification(title, { body: message });
+  }
+};
+
+const fireOncePerMinute = (key) => {
+  const todayKey = `${new Date().toISOString().slice(0, 10)}-${key}`;
+  const already = localStorage.getItem(todayKey);
+  if (already === "1") return false;
+  localStorage.setItem(todayKey, "1");
+  return true;
+};
 
 export default function UserDash() {
   const [sensorData, setSensorData] = useState({ temperature: null, humidity: null, ph: null, timestamp: null });
+  const [showDeviceTutorial, setShowDeviceTutorial] = useState(false);
+
+  // true once the Firebase sign-in has finished; other effects wait for this
+  const [authReady, setAuthReady] = useState(false);
+
+  // Wake up the Render API as soon as the dashboard mounts (free tier sleeps when idle)
+  useEffect(() => {
+    fetch(`${CROP_API_URL}/health`).catch(() => {});
+  }, []);
 
   useEffect(() => {
     let unsubscribe;
+    let cancelled = false;
+
     const setupListener = async () => {
       try {
-        await signInWithEmailAndPassword(auth, "gravillojerome@gmail.com", "Test123!");
-        const { onValue } = await import("firebase/database");
+        if (!auth.currentUser) {
+          await signInWithEmailAndPassword(auth, "sensoraccount@gmail.com", "Test123!");
+        }
+        if (cancelled) return;
+        setAuthReady(true);
+
         const sensorRef = dbRef(realtimeDB, "sensor_data/realtime_data");
 
         unsubscribe = onValue(sensorRef, (snapshot) => {
@@ -162,98 +245,35 @@ export default function UserDash() {
 
     setupListener();
     return () => {
+      cancelled = true;
       if (typeof unsubscribe === "function") unsubscribe();
     };
   }, []);
 
   const navigate = useNavigate();
 
-  const [showModal, setShowModal] = useState(false);
-  const [selectedCrop, setSelectedCrop] = useState(null);
   const [forecastData, setForecastData] = useState([]);
   const [recommendedCrops, setRecommendedCrops] = useState([]);
   const [cropsFromDB, setCropsFromDB] = useState([]);
-  const [selectedLocation, setSelectedLocation] = useState("");
+  const [selectedLocation, setSelectedLocation] = useState(DEFAULT_LOCATION);
   const [topRecommendations, setTopRecommendations] = useState([]);
   const [recommendationLoading, setRecommendationLoading] = useState(true);
   const [recommendationError, setRecommendationError] = useState(null);
   const [harvestRecords, setHarvestRecords] = useState([]);
-  const [filterPeriod, setFilterPeriod] = useState("Daily");
   const [selectedRecommendedCrop, setSelectedRecommendedCrop] = useState(null);
   const [currentWeather, setCurrentWeather] = useState(null);
+  const [farmerName, setFarmerName] = useState("");
 
   // Date filter states
   const [filterFrom, setFilterFrom] = useState("");
   const [filterTo, setFilterTo] = useState("");
+  const [appliedDateRange, setAppliedDateRange] = useState(null);
 
-  // 🔔 Notifications
-  const [isNotifOpen, setIsNotifOpen] = useState(false);
-  const [notifications, setNotifications] = useState([]);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [showConfirm, setShowConfirm] = useState(false);
   // Set Reminder UI state
   const [showSetTimeModal, setShowSetTimeModal] = useState(false);
   const [notifTitle, setNotifTitle] = useState("");
   const [notifMessage, setNotifMessage] = useState("");
   const [notifTime, setNotifTime] = useState("");
-  const [reminderTime, setReminderTime] = useState("");
-
-  function formatTime(date) {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  }
-
-  // 🔔 helper function para sa in-app notifications
-  const pushInAppNotification = (title, message, setNotifications, setUnreadCount) => {
-    setNotifications((prev) => [
-      {
-        id: Date.now(),
-        title,
-        message,
-        time: new Date().toLocaleTimeString(),
-      },
-      ...prev,
-    ]);
-    setUnreadCount((prev) => prev + 1);
-  };
-
-  // 🔔 helper function para sa browser notification
-  const pushBrowserNotification = (title, message) => {
-    if ("Notification" in window && Notification.permission === "granted") {
-      new Notification(title, { body: message });
-    }
-  };
-
-  const fireOncePerMinute = (key) => {
-    const todayKey = `${new Date().toISOString().slice(0, 10)}-${key}`;
-    const already = localStorage.getItem(todayKey);
-    if (already === "1") return false;
-    localStorage.setItem(todayKey, "1");
-    return true;
-  };
-
-  const checkAndNotify = () => {
-    const now = new Date();
-    const h = now.getHours();
-    const m = now.getMinutes();
-
-    if (h === 14 && m === 38 && fireOncePerMinute("14:38-water")) {
-      const title = "Water your plants 💧";
-      const loc = selectedLocation || "your area";
-      const msg = `Good afternoon! Time to water the plants in ${loc}. (${formatTime(now)})`;
-
-      pushInAppNotification(title, msg, setNotifications, setUnreadCount);
-      pushBrowserNotification(title, msg);
-    }
-
-    if (h === 21 && m === 37 && fireOncePerMinute("21:37-fertilizer")) {
-      const title = "Fertilizer time 🌿";
-      const loc = selectedLocation || "your area";
-      const msg = `Good evening! Apply fertilizer in ${loc}. (${formatTime(now)})`;
-
-      pushInAppNotification(title, msg, setNotifications, setUnreadCount);
-      pushBrowserNotification(title, msg);
-    }
-  };
 
   useEffect(() => {
     const checkAndNotifyCustom = () => {
@@ -264,19 +284,13 @@ export default function UserDash() {
       const customNotif = localStorage.getItem(customNotifKey);
       if (customNotif && fireOncePerMinute(customNotifKey)) {
         const { title, message } = JSON.parse(customNotif);
-        pushInAppNotification(title, message, setNotifications, setUnreadCount);
+        pushInAppNotification(title, message);
         pushBrowserNotification(title, message);
         localStorage.removeItem(customNotifKey);
       }
     };
     const id = setInterval(checkAndNotifyCustom, 1000);
     return () => clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    const savedReminder = localStorage.getItem("croprecords_reminder_time");
-    if (savedReminder) {
-    }
   }, []);
 
   const handleSetNotification = () => {
@@ -305,7 +319,7 @@ export default function UserDash() {
     };
     localStorage.setItem('scheduled_reminders', JSON.stringify([...savedReminders, newReminder]));
     localStorage.setItem(`custom_notif_${h}:${m}`, JSON.stringify(customNotifData));
-    pushInAppNotification("Reminder Set!", "Your reminder has been scheduled.", setNotifications, setUnreadCount);
+    pushInAppNotification("Reminder Set!", "Your reminder has been scheduled.");
     setShowSetTimeModal(false);
     setNotifTitle('');
     setNotifMessage('');
@@ -321,16 +335,33 @@ export default function UserDash() {
     }
   }, []);
 
-  // Interval checker every 15s so sakto sa minuto kahit naka-idle
   useEffect(() => {
+    const checkAndNotify = () => {
+      const now = new Date();
+      const h = now.getHours();
+      const m = now.getMinutes();
+
+      if (h === 14 && m === 38 && fireOncePerMinute("14:38-water")) {
+        const title = "Water your plants 💧";
+        const loc = selectedLocation || "your area";
+        const msg = `Good afternoon! Time to water the plants in ${loc}. (${formatTime(now)})`;
+
+        pushInAppNotification(title, msg);
+        pushBrowserNotification(title, msg);
+      }
+
+      if (h === 21 && m === 37 && fireOncePerMinute("21:37-fertilizer")) {
+        const title = "Fertilizer time 🌿";
+        const loc = selectedLocation || "your area";
+        const msg = `Good evening! Apply fertilizer in ${loc}. (${formatTime(now)})`;
+
+        pushInAppNotification(title, msg);
+        pushBrowserNotification(title, msg);
+      }
+    };
     const id = setInterval(checkAndNotify, 1000);
     return () => clearInterval(id);
   }, [selectedLocation]);
-
-  // Mark read when panel opens
-  useEffect(() => {
-    if (isNotifOpen) setUnreadCount(0);
-  }, [isNotifOpen]);
 
   // ---------------------------
   // Refs for tutorial targets
@@ -341,8 +372,6 @@ export default function UserDash() {
   const forecastRef = useRef(null);
   const recommendationsRef = useRef(null);
   const filterRef = useRef(null);
-  const barChartRef = useRef(null);
-  const pieChartRef = useRef(null);
   const titleRef = useRef(null);
 
   // ---------------------------
@@ -352,7 +381,7 @@ export default function UserDash() {
   const [tourStep, setTourStep] = useState(0);
   const [rects, setRects] = useState({});
 
-  const steps = [
+  const steps = useMemo(() => [
     {
       key: "title",
       ref: titleRef,
@@ -360,18 +389,14 @@ export default function UserDash() {
       text:
         "Ito ang main dashboard. Makikita mo dito ang weather, forecast, crop recommendations, at harvest analytics sa isang tingin.",
       preferred: "right",
-      arrowFrom: "title",
-      arrowTo: "location",
     },
     {
       key: "location",
       ref: locationSelectRef,
-      title: "Step 1: Piliin ang Location",
+      title: "Step 1: Piliin ang Barangay",
       text:
-        "Piliin ang iyong lungsod/munisipyo. Ito ang gagamiting base ng weather at soil data para sa recommendations.",
+        "Piliin ang iyong barangay sa Antipolo. Ito ang gagamiting base ng weather at soil data para sa recommendations.",
       preferred: "left",
-      arrowFrom: "location",
-      arrowTo: "weather",
     },
     {
       key: "weather",
@@ -380,19 +405,14 @@ export default function UserDash() {
       text:
         "Makikita dito ang temperatura, humidity, wind, pressure, at visibility. Real-time ito para sa napiling location.",
       preferred: "right",
-      arrowFrom: "weather",
-      arrowTo: "forecast",
-
     },
     {
       key: "forecast",
       ref: forecastRef,
-      title: "Step 3: Tingnan ang 10-Day Forecast",
+      title: "Step 3: Tingnan ang 5-Day Forecast",
       text:
-        "I-scroll ang daily at nightly forecast. Mahalaga ito para sa pagplano ng taniman at watering schedule.",
+        "Makikita dito ang daily at nightly forecast. Mahalaga ito para sa pagplano ng taniman at watering schedule.",
       preferred: "left",
-      arrowFrom: "forecast",
-      arrowTo: "reco",
     },
     {
       key: "reco",
@@ -401,52 +421,26 @@ export default function UserDash() {
       text:
         "Ito ang top crop recommendations batay sa sensor data (temp/humidity), date/season, at soil profile ng location mo.",
       preferred: "bottom",
-      arrowFrom: "reco",
-      arrowTo: "filter",
     },
     {
-      key: "filter",
+      key: "summary",
       ref: filterRef,
-      title: "Step 5: Piliin ang Period Filter",
+      title: "Step 5: I-filter ang Harvest Summary",
       text:
-        "Puwede mong i-filter ang harvest analytics by Daily/Weekly/Monthly/Yearly para makita ang performance per period.",
+        "Pumili ng petsa ng simula at katapusan para makita ang daily, monthly, at yearly harvest totals sa napiling saklaw.",
       preferred: "left",
-      arrowFrom: "filter",
-      arrowTo: "bar",
-
     },
-    {
-      key: "bar",
-      ref: barChartRef,
-      title: "Step 6: Total Harvested",
-      text:
-        "Bar chart ng na-harvest per crop sa napiling period. Tinutulungan kang makita kung aling crops ang pinakamarami.",
-      preferred: "right",
-      arrowFrom: "bar",
-      arrowTo: "pie",
-    },
-    {
-      key: "pie",
-      ref: pieChartRef,
-      title: "Step 7: Top 5 Harvested Crops",
-      text:
-        "Pie chart ng top 5 crops sa period. Gamitin ito para magdesisyon kung ano ang itatanim at kailan mag-harvest.",
-      preferred: "left",
-      arrowFrom: "bar",
-      arrowTo: "pie",
-    },
-  ];
-
-  const computeRects = () => {
-    const map = {};
-    steps.forEach((s) => {
-      map[s.key] = getRect(s.ref.current);
-    });
-    setRects(map);
-  };
+  ], []);
 
   useLayoutEffect(() => {
     if (!tourOpen) return;
+    const computeRects = () => {
+      const map = {};
+      steps.forEach((step) => {
+        map[step.key] = getRect(step.ref.current);
+      });
+      setRects(map);
+    };
     computeRects();
     const onResize = () => computeRects();
     const onScroll = () => computeRects();
@@ -456,41 +450,16 @@ export default function UserDash() {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll, true);
     };
-  }, [tourOpen, tourStep]);
+  }, [steps, tourOpen, tourStep]);
 
-  const locationSoilData = {
-    Alfonso: { N: [44.6, 49.6], P: [19.2, 29.2], K: [91.3, 121.3], pH: [5.9, 6.5] },
-    Amadeo: { N: [44.2, 49.2], P: [17.9, 27.9], K: [111.7, 141.7], pH: [5.5, 6.1] },
-    Bacoor: { N: [51.1, 56.1], P: [15.9, 25.9], K: [76.0, 106.0], pH: [5.9, 6.5] },
-    Carmona: { N: [46.3, 51.3], P: [17.2, 27.2], K: [102.5, 132.5], pH: [5.9, 6.5] },
-    "Cavite City": { N: [44.4, 49.4], P: [22.6, 32.6], K: [110.8, 140.8], pH: [5.8, 6.4] },
-    Dasmariñas: { N: [44.6, 49.6], P: [20.3, 30.3], K: [123.2, 153.2], pH: [5.7, 6.3] },
-    "General Emilio Aguinaldo": { N: [43.0, 48.0], P: [22.1, 32.1], K: [124.6, 154.6], pH: [5.7, 6.3] },
-    "General Mariano Alvarez": { N: [45.4, 50.4], P: [22.7, 32.7], K: [78.8, 108.8], pH: [6.4, 7.0] },
-    "General Trias": { N: [51.1, 56.1], P: [26.9, 36.9], K: [95.0, 125.0], pH: [5.8, 6.4] },
-    Imus: { N: [42.5, 47.5], P: [20.3, 30.3], K: [87.3, 117.3], pH: [5.3, 5.9] },
-    Indang: { N: [44.7, 49.7], P: [24.1, 34.1], K: [109.4, 139.4], pH: [6.4, 7.0] },
-    Kawit: { N: [43.3, 48.3], P: [19.1, 29.1], K: [119.5, 149.5], pH: [6.1, 6.7] },
-    Magallanes: { N: [45.6, 50.6], P: [22.0, 32.0], K: [117.2, 147.2], pH: [5.3, 5.9] },
-    Maragondon: { N: [51.2, 56.2], P: [29.6, 39.6], K: [96.5, 126.5], pH: [5.3, 5.9] },
-    Mendez: { N: [45.5, 50.5], P: [29.9, 39.9], K: [110.2, 140.2], pH: [5.3, 5.9] },
-    Naic: { N: [43.5, 48.5], P: [20.2, 30.2], K: [116.9, 146.9], pH: [6.1, 6.7] },
-    Noveleta: { N: [46.2, 51.2], P: [19.0, 29.0], K: [83.6, 113.6], pH: [5.9, 6.5] },
-    Rosario: { N: [43.5, 48.5], P: [22.7, 32.7], K: [110.1, 140.1], pH: [5.6, 6.2] },
-    Silang: { N: [45.4, 50.4], P: [21.2, 31.2], K: [96.5, 126.5], pH: [6.2, 6.8] },
-    Tagaytay: { N: [44.6, 49.6], P: [18.2, 28.2], K: [77.7, 107.7], pH: [6.5, 7.1] },
-    Tanza: { N: [42.7, 47.7], P: [25.7, 35.7], K: [114.2, 144.2], pH: [5.6, 6.2] },
-    Ternate: { N: [50.2, 55.2], P: [15.8, 25.8], K: [109.0, 139.0], pH: [5.4, 6.0] },
-    "Trece Martires": { N: [47.8, 52.8], P: [18.6, 28.6], K: [120.0, 150.0], pH: [5.4, 6.0] },
-    Owase: { N: [42.5, 47.5], P: [25.4, 35.4], K: [93.5, 123.5], pH: [5.4, 6.0] },
-  };
-
+  // User profile + harvest records (needs auth)
   useEffect(() => {
     const uid = localStorage.getItem("user_uid");
     if (!uid) {
       navigate("/", { replace: true });
       return;
     }
+    if (!authReady) return;
 
     const fetchUserLocation = async () => {
       try {
@@ -498,7 +467,9 @@ export default function UserDash() {
         const snap = await getDoc(ref);
         if (snap.exists()) {
           const user = snap.data();
-          if (user.location) {
+          setFarmerName([user.firstName, user.lastName].filter(Boolean).join(" "));
+          // Only accept a saved location if it's a valid barangay
+          if (user.location && BARANGAYS[user.location]) {
             setSelectedLocation(user.location);
           }
         }
@@ -520,181 +491,159 @@ export default function UserDash() {
 
     fetchHarvestRecords();
     fetchUserLocation();
-  }, [navigate]);
+  }, [navigate, authReady]);
 
-useEffect(() => {
-  const getCropRecommendation = async () => {
-    try {
-      if (!auth.currentUser) {
-        throw new Error("User is not authenticated.");
-      }
+  // ---------------------------------------------------------
+  // Crop recommendation: re-runs whenever the live sensor
+  // values or the location change (debounced).
+  // ---------------------------------------------------------
+  const { temperature: sTemp, humidity: sHum, ph: sPh } = sensorData;
 
-      const sensorRef = dbRef(realtimeDB, "sensor_data/realtime_data");
-      const snapshot = await dbGet(sensorRef);
+  useEffect(() => {
+    if (!authReady || !selectedLocation) return;
 
-        if (!snapshot.exists()) {
-          throw new Error("No sensor data found!");
-        }
+    // No sensor readings yet: keep showing "Loading..." until they arrive
+    if (sTemp == null || sHum == null) return;
 
-        const sensorData = snapshot.val();
-        const temperature = sensorData?.temperature;
-        const humidity = sensorData?.humidity;
+    let cancelled = false;
 
-        if (temperature == null || humidity == null) {
-          throw new Error("Temperature or Humidity data missing in Firebase");
-        }
+    const getCropRecommendation = async () => {
+      try {
+        setRecommendationError(null);
 
-        const location = selectedLocation || "Naic";
         const now = new Date();
-
-        const soilDataByCity = {
-          Naic: { N: [10, 20], P: [15, 25], K: [20, 30], pH: [6.0, 6.5] },
-          Dasmariñas: { N: [12, 22], P: [18, 28], K: [24, 34], pH: [6.2, 6.7] },
-        };
-
-        const citySoil = soilDataByCity[location] ?? soilDataByCity["Dasmariñas"];
-
-        const n = citySoil.N.reduce((a, b) => a + b, 0) / citySoil.N.length;
-        let soil = null;
-        if (sensorData && sensorData.ph != null) {
-          soil = parseFloat(sensorData.ph);
-        } else {
-          soil = citySoil.pH.reduce((a, b) => a + b, 0) / citySoil.pH.length;
-        }
+        const phNum = parseFloat(sPh);
+        const soil = Number.isNaN(phNum)
+          ? DEFAULT_SOIL.pH.reduce((a, b) => a + b, 0) / DEFAULT_SOIL.pH.length
+          : phNum;
 
         const body = {
           month: now.getMonth() + 1,
           day: now.getDate(),
           year: now.getFullYear(),
-          temp: temperature,
-          humidity: humidity,
+          temp: sTemp,
+          humidity: sHum,
           soil: soil,
-          location: location,
+          location: selectedLocation || DEFAULT_LOCATION,
         };
 
-        const cropResponse = await fetch(
-          "https://farmapi-994647569975.asia-southeast1.run.app",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-          }
-        );
+        const cropResponse = await fetch(CROP_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
 
-        if (cropResponse.ok) {
-          const data = await cropResponse.json();
-          setTopRecommendations(data.top_predictions || []);
-        } else {
+        if (!cropResponse.ok) {
           throw new Error(`Crop Recommendation API failed with status ${cropResponse.status}`);
         }
+
+        const data = await cropResponse.json();
+        // Ignore the response if newer sensor values already triggered a newer request
+        if (!cancelled) setTopRecommendations(data.top_predictions || []);
       } catch (err) {
-        setRecommendationError(err.message);
+        if (!cancelled) setRecommendationError(err.message);
       } finally {
-        setRecommendationLoading(false);
+        if (!cancelled) setRecommendationLoading(false);
       }
     };
 
-    if (selectedLocation) {
-      getCropRecommendation();
-    }
-  }, [selectedLocation]);
+    // Debounce so rapid sensor updates don't spam the API
+    const timer = setTimeout(getCropRecommendation, RECOMMENDATION_DEBOUNCE_MS);
 
-  // Filtering logic for date range
-  const handleApplyFilters = () => {
-    setFilterPeriod("Custom");
-    // You can add your own filtering logic here if needed
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [authReady, selectedLocation, sTemp, sHum, sPh]);
+
+  const handleApplyFilters = (event) => {
+    event.preventDefault();
+    setAppliedDateRange({ from: filterFrom, to: filterTo });
   };
 
-  const aggregatedHarvestData = useMemo(() => {
-    const now = new Date();
-    const agg = {};
-    harvestRecords.forEach((r) => {
-      const d = new Date(r.harvestedDate);
+  const harvestSummary = useMemo(() => {
+    const from = appliedDateRange ? new Date(`${appliedDateRange.from}T00:00:00`) : null;
+    const to = appliedDateRange ? new Date(`${appliedDateRange.to}T23:59:59.999`) : null;
+    const periodEnd = appliedDateRange ? new Date(`${appliedDateRange.to}T00:00:00`) : new Date();
+    return harvestRecords.reduce((summary, record) => {
+      const harvestedDate = new Date(record.harvestedDate);
+      const kilos = Number(record.harvestedKilos) || 0;
+      if (Number.isNaN(harvestedDate.getTime())) return summary;
+      if (from && to && (harvestedDate < from || harvestedDate > to)) return summary;
+      summary.rangeTotal += kilos;
+      if (harvestedDate.toDateString() === periodEnd.toDateString()) summary.daily += kilos;
+      if (
+        harvestedDate.getMonth() === periodEnd.getMonth() &&
+        harvestedDate.getFullYear() === periodEnd.getFullYear()
+      ) summary.monthly += kilos;
+      if (harvestedDate.getFullYear() === periodEnd.getFullYear()) summary.yearly += kilos;
+      return summary;
+    }, { daily: 0, monthly: 0, yearly: 0, rangeTotal: 0 });
+  }, [harvestRecords, appliedDateRange]);
 
-      // Date range filter
-      if (filterPeriod === "Custom" && filterFrom && filterTo) {
-        const from = new Date(filterFrom);
-        const to = new Date(filterTo);
-        if (d < from || d > to) return;
-      } else if (
-        (filterPeriod === "Daily" && d.toDateString() !== now.toDateString()) ||
-        (filterPeriod === "Weekly" && (now - d) / (1000 * 60 * 60 * 24) > 7) ||
-        (filterPeriod === "Monthly" &&
-          (d.getMonth() !== now.getMonth() || d.getFullYear() !== now.getFullYear())) ||
-        (filterPeriod === "Yearly" && d.getFullYear() !== now.getFullYear())
-      )
-        return;
-      agg[r.cropName] = (agg[r.cropName] || 0) + r.harvestedKilos;
-    });
-    return Object.entries(agg).map(([crop, kilos]) => ({ crop, kilos }));
-  }, [harvestRecords, filterPeriod, filterFrom, filterTo]);
+  const visibleRecommendations = topRecommendations.length > 0
+    ? topRecommendations
+    : recommendedCrops.map((crop) => crop.name).filter(Boolean);
 
-  const totalKilos = useMemo(
-    () => aggregatedHarvestData.reduce((sum, e) => sum + e.kilos, 0),
-    [aggregatedHarvestData]
-  );
+  // Crops collection (needs auth)
+  useEffect(() => {
+    if (!authReady) return;
 
-  const top5HarvestData = useMemo(
-    () => [...aggregatedHarvestData].sort((a, b) => b.kilos - a.kilos).slice(0, 5),
-    [aggregatedHarvestData]
-  );
+    const fetchCropsFromDatabase = async () => {
+      try {
+        const snap = await getDocs(collection(db, "crops"));
+        const data = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setCropsFromDB(data);
+      } catch (error) {
+        console.error("Failed to fetch crops:", error);
+      }
+    };
 
+    fetchCropsFromDatabase();
+  }, [authReady]);
+
+  // Weather (does not need Firebase auth)
   useEffect(() => {
     const fetchForecast = async () => {
-      let lat = 14.5995;
-      let lon = 120.9842;
-
-      const cityCoordinates = {
-        Alfonso: { lat: 14.1175, lon: 120.8575 },
-        Amadeo: { lat: 14.17, lon: 120.8072 },
-        Bacoor: { lat: 14.4626, lon: 120.9496 },
-        Carmona: { lat: 14.3167, lon: 121.05 },
-        "Cavite City": { lat: 14.4833, lon: 120.9 },
-        Dasmariñas: { lat: 14.3294, lon: 120.9367 },
-        "General Emilio Aguinaldo": { lat: 14.2167, lon: 120.8 },
-        "General Mariano Alvarez": { lat: 14.3, lon: 121.0 },
-        "General Trias": { lat: 14.3833, lon: 120.8833 },
-        Imus: { lat: 14.4297, lon: 120.9367 },
-        Indang: { lat: 14.2, lon: 120.8667 },
-        Kawit: { lat: 14.4333, lon: 120.9 },
-        Magallanes: { lat: 14.2, lon: 120.75 },
-        Maragondon: { lat: 14.2667, lon: 120.7333 },
-        Mendez: { lat: 14.1333, lon: 120.9 },
-        Naic: { lat: 14.3208, lon: 120.7669 },
-        Noveleta: { lat: 14.4333, lon: 120.8833 },
-        Rosario: { lat: 14.4333, lon: 120.85 },
-        Silang: { lat: 14.2167, lon: 120.9667 },
-        Tagaytay: { lat: 14.1, lon: 120.9333 },
-        Tanza: { lat: 14.4, lon: 120.85 },
-        Ternate: { lat: 14.2833, lon: 120.7167 },
-        "Trece Martires": { lat: 14.2833, lon: 120.8667 },
-        Owase: { lat: 14.5, lon: 120.8333 },
-      };
-
-      if (selectedLocation && cityCoordinates[selectedLocation]) {
-        lat = cityCoordinates[selectedLocation].lat;
-        lon = cityCoordinates[selectedLocation].lon;
-      }
-
-      // const apiKey = "50474bb45c7fbb1a8406456faa2dab7a";
-      const apiKey = "867fd3707880582b56a62b3b313b9c11";
+      const { lat, lon } = BARANGAYS[selectedLocation] || BARANGAYS[DEFAULT_LOCATION];
+      const apiKey = "5e22a0fb19754365c957743e9115427b";
 
       try {
         const forecastRes = await fetch(
-          `https://api.openweathermap.org/data/2.5/forecast/daily?lat=${lat}&lon=${lon}&cnt=10&appid=${apiKey}&units=metric`
+          `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`
         );
         const forecastJson = await forecastRes.json();
+        if (!forecastRes.ok) console.error("Forecast failed:", forecastJson);
+
         if (forecastJson?.list) {
-          setForecastData(forecastJson.list);
+          const byDay = {};
+          forecastJson.list.forEach((item) => {
+            const key = item.dt_txt.slice(0, 10);
+            (byDay[key] ||= []).push(item);
+          });
+
+          const daily = Object.values(byDay).map((items) => {
+            const temps = items.map((i) => i.main.temp);
+            const midday =
+              items.find((i) => i.dt_txt.includes("12:00:00")) ||
+              items[Math.floor(items.length / 2)];
+            return {
+              dt: midday.dt,
+              temp: { day: Math.max(...temps), night: Math.min(...temps) },
+              humidity: midday.main.humidity,
+              weather: midday.weather,
+            };
+          });
+
+          setForecastData(daily.slice(0, 5));
         }
 
         const currentRes = await fetch(
           `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`
         );
         const currentJson = await currentRes.json();
-        if (currentJson) {
-          setCurrentWeather(currentJson);
-        }
+        if (!currentRes.ok) console.error("Current weather failed:", currentJson);
+        else setCurrentWeather(currentJson);
       } catch (error) {
         console.error("Error fetching weather:", error);
       }
@@ -703,36 +652,16 @@ useEffect(() => {
     if (selectedLocation) {
       fetchForecast();
     }
-
-    fetchCropsFromDatabase();
   }, [selectedLocation]);
 
-  const fetchCropsFromDatabase = async () => {
-    try {
-      const snap = await getDocs(collection(db, "crops"));
-      const data = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      setCropsFromDB(data);
-    } catch (error) {
-      console.error("Failed to fetch crops:", error);
-    }
-  };
+  useEffect(() => {
+    if (cropsFromDB.length === 0 || forecastData.length === 0 || !selectedLocation) return;
 
-  const inRange = (value, [min, max]) => {
-    const num = parseFloat(value);
-    if (isNaN(num)) return false;
-    const rangeWidth = max - min;
-    const softMin = min - rangeWidth * 0.3;
-    const softMax = max + rangeWidth * 0.3;
-    return num >= softMin && num <= softMax;
-  };
-
-  const matchRecommendedCrops = () => {
     const todayWeather = forecastData[0] || {};
     const temperature = todayWeather?.temp?.day ?? 30;
     const humidity = todayWeather?.humidity ?? 70;
     const rainfall = todayWeather?.rain ?? 1200;
-    const soil = locationSoilData[selectedLocation];
-    if (!soil) return;
+    const soil = DEFAULT_SOIL;
 
     const matches = cropsFromDB.filter((crop) => {
       const parsedCrop = {
@@ -758,12 +687,6 @@ useEffect(() => {
     });
 
     setRecommendedCrops(matches);
-  };
-
-  useEffect(() => {
-    if (cropsFromDB.length > 0 && forecastData.length > 0 && selectedLocation) {
-      matchRecommendedCrops();
-    }
   }, [cropsFromDB, forecastData, selectedLocation]);
 
   // ---------------------------
@@ -774,40 +697,53 @@ useEffect(() => {
       <div className="userdash-layout" ref={mainRootRef}>
         <Navbar />
         <div className="userdash-main-content">
-          <div style={{ display: "flex", alignItems: "center", gap: 12, justifyContent: "space-between" }}>
-            <h1 className="userdash-title" ref={titleRef}>Dashboard</h1>
+          <header className="dashboard-hero" style={{ "--hero-image": `url(${FarmBG})` }}>
+            <div className="dashboard-hero-copy">
+              <p className="dashboard-eyebrow">Your farm today</p>
+              <h1 className="userdash-title" ref={titleRef}>
+                Kamusta sa Kalabasa,<br />{farmerName || "Magsasaka"}!
+              </h1>
+              <p className="dashboard-subtitle">Here's your farm's latest data and recommendation.</p>
+            </div>
 
-            {/* Tutorial Controls + Notifications */}
-            <div style={{ position: "relative", display: "flex", alignItems: "center", gap: "100px", right: 30 }}>
-              {!tourOpen && (
-                <button
-                  onClick={() => { setTourOpen(true); setTourStep(0); }}
-                  style={{
-                    background: "#4c6824",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 10,
-                    padding: "10px 14px",
-                    left: -10,
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    boxShadow: "0 4px 10px rgba(0,0,0,0.12)",
-                  }}
+            <div className="dashboard-actions">
+              <div className="userdash-location" ref={locationSelectRef}>
+                <FaMapMarkerAlt aria-hidden="true" />
+                <select
+                  name="location"
+                  id="location"
+                  value={selectedLocation}
+                  onChange={(e) => setSelectedLocation(e.target.value)}
+                  aria-label="Farm location"
                 >
-                  Start Tutorial
-                </button>
-                
-              )}
-              <div style={{display:'flex'}}> 
-                 
+                  {Object.keys(BARANGAYS).map((name) => (
+                    <option key={name} value={name}>{name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="dashboard-utility-actions">
+                <span className="dashboard-account-name">{farmerName || "Farmer"}</span>
+                <NotificationBell />
                 <UserNavbar />
-                <NotificationBell /></div>
-                 
-    
-              {/* 🔔 Bell / Notification */}
-        
-           
-              
+              </div>
+              {!tourOpen && (
+                <div className="dashboard-tutorial-buttons">
+                  <button
+                    type="button"
+                    onClick={() => { setTourOpen(true); setTourStep(0); }}
+                    className="dashboard-tutorial-trigger"
+                  >
+                    Start Tutorial
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowDeviceTutorial(true)}
+                    className="dashboard-tutorial-trigger dashboard-device-trigger"
+                  >
+                    Device Tutorial
+                  </button>
+                </div>
+              )}
               {/* Set Reminder Modal (reuses confirm overlay styles) */}
               {showSetTimeModal && (
                 <div
@@ -857,47 +793,21 @@ useEffect(() => {
                 </div>
               )}
             </div>
-          </div>
-
-          <div className="userdash-location" ref={locationSelectRef}>
-            <select
-              name="location"
-              id="location"
-              value={selectedLocation}
-              onChange={(e) => setSelectedLocation(e.target.value)}
-            >
-              <option value="">Choose Location</option>
-              <option value="Alfonso">Alfonso</option>
-              <option value="Amadeo">Amadeo</option>
-              <option value="Bacoor">Bacoor</option>
-              <option value="Carmona">Carmona</option>
-              <option value="Cavite City">Cavite City</option>
-              <option value="Dasmariñas">Dasmariñas</option>
-              <option value="General Emilio Aguinaldo">General Emilio Aguinaldo</option>
-              <option value="General Mariano Alvarez">General Mariano Alvarez</option>
-              <option value="General Trias">General Trias</option>
-              <option value="Imus">Imus</option>
-              <option value="Indang">Indang</option>
-              <option value="Kawit">Kawit</option>
-              <option value="Magallanes">Magallanes</option>
-              <option value="Maragondon">Maragondon</option>
-              <option value="Mendez">Mendez</option>
-              <option value="Naic">Naic</option>
-              <option value="Noveleta">Noveleta</option>
-              <option value="Rosario">Rosario</option>
-              <option value="Silang">Silang</option>
-              <option value="Tagaytay">Tagaytay</option>
-              <option value="Tanza">Tanza</option>
-              <option value="Ternate">Ternate</option>
-              <option value="Trece Martires">Trece Martires</option>
-            </select>
-          </div>
+          </header>
 
           <div className="userdash-weather-content">
             <div className="userdash-weather-left" ref={currentWeatherRef}>
-              <p>Current Weather</p>
+              <div className="weather-card-heading">
+                <p>Current Weather</p>
+                <span>Brgy. {selectedLocation || DEFAULT_LOCATION}, Antipolo, Rizal</span>
+              </div>
               <div className="userdash-weather-info">
-                <img src={weather} alt="Weather Icon" />
+                <img
+                  src={currentWeather?.weather?.[0]?.icon
+                    ? `https://openweathermap.org/img/wn/${currentWeather.weather[0].icon}@2x.png`
+                    : weather}
+                  alt={currentWeather?.weather?.[0]?.description || "Current weather"}
+                />
                 <div className="userdash-info-text">
                   <h2>
                     {currentWeather ? Math.round(currentWeather.main.temp) : "--"}{" "}
@@ -913,23 +823,23 @@ useEffect(() => {
                 <div className="userdash-weather-footer">
                   <div className="userdash-weather-row">
                     <div className="userdash-weather-details">
-                      <h5>Wind</h5>
+                      <h5><FaWind aria-hidden="true" />Wind</h5>
                       <p>{currentWeather.wind?.speed} m/s</p>
                     </div>
                     <div className="userdash-weather-details">
-                      <h5>Humidity</h5>
+                      <h5><FaTint aria-hidden="true" />Humidity</h5>
                       <p>{currentWeather.main.humidity}%</p>
                     </div>
                     <div className="userdash-weather-details">
-                      <h5>Feels like</h5>
+                      <h5><FaThermometerHalf aria-hidden="true" />Feels Like</h5>
                       <p>{Math.round(currentWeather.main.feels_like)}°C</p>
                     </div>
                     <div className="userdash-weather-details">
-                      <h5>Pressure</h5>
+                      <h5><FaCompress aria-hidden="true" />Pressure</h5>
                       <p>{currentWeather.main.pressure} hPa</p>
                     </div>
                     <div className="userdash-weather-details">
-                      <h5>Visibility</h5>
+                      <h5><FaEye aria-hidden="true" />Visibility</h5>
                       <p>{(currentWeather.visibility / 1000).toFixed(1)} km</p>
                     </div>
                   </div>
@@ -938,38 +848,21 @@ useEffect(() => {
             </div>
 
             <div className="userdash-weather-right" ref={forecastRef}>
-              <h3>10-day Forecast</h3>
-              <h4>Day</h4>
+              <div className="forecast-heading">
+                <h3>5-Day Forecast</h3>
+              </div>
               <div className="userdash-row-right">
-                {forecastData.map((day, index) => {
+                {forecastData.slice(0, 5).map((day, index) => {
                   const date = new Date(day.dt * 1000).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
+                    weekday: "short",
                   });
                   const iconUrl = `https://openweathermap.org/img/wn/${day.weather[0].icon}@2x.png`;
                   return (
                     <div className="userdash-right-details" key={`day-${index}`}>
                       <label>{date}</label>
+                      <small>{new Date(day.dt * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</small>
                       <img src={iconUrl} alt={day.weather[0].description} />
-                      <p>{Math.round(day.temp.day)}°C</p>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <h4>Night</h4>
-              <div className="userdash-row-right">
-                {forecastData.map((day, index) => {
-                  const date = new Date(day.dt * 1000).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                  });
-                  const iconUrl = `https://openweathermap.org/img/wn/${day.weather[0].icon}@2x.png`;
-                  return (
-                    <div className="userdash-right-details" key={`night-${index}`}>
-                      <label>{date}</label>
-                      <img src={iconUrl} alt={day.weather[0].description} />
-                      <p>{Math.round(day.temp.night)}°C</p>
+                      <p>{Math.round(day.temp.day)}° <span>{Math.round(day.temp.night)}°</span></p>
                     </div>
                   );
                 })}
@@ -978,228 +871,155 @@ useEffect(() => {
           </div>
 
           <div className="userdash-recommendation-content" ref={recommendationsRef}>
-            <h2>Best Crop to plant as of Today</h2>
-            {/* Sensor Data Display */}
-            <div style={{
-              background: '#f4f8ed',
-              borderRadius: '10px',
-              padding: '12px 20px',
-              margin: '10px 0 20px 0',
-              fontSize: '18px',
-              fontWeight: 500,
-              color: '#35511c',
-              display: 'inline-block',
-              boxShadow: '0 2px 8px rgba(76,104,36,0.06)'
-            }}>
-              Temperature: {sensorData && sensorData.temperature !== null ? sensorData.temperature : '--'}
-              <span style={{ margin: '0 18px' }}></span>
-              Humidity: {sensorData && sensorData.humidity !== null ? sensorData.humidity : '--'}
-              <span style={{ margin: '0 18px' }}></span>
-              pH: {sensorData && sensorData.ph !== null ? sensorData.ph : '--'}
-              {sensorData && sensorData.timestamp && (
-                <span style={{ marginLeft: 18, fontSize: '14px', color: '#888' }}>
-                  (as of {sensorData.timestamp})
-                </span>
+            <div className="recommendation-heading">
+              <FaSeedling aria-hidden="true" />
+              <div className="recommendation-heading-copy">
+                <h2>Top 3 Recommended Crops</h2>
+                <p className="recommendation-caption">Based on current temperature, humidity and soil pH</p>
+              </div>
+            </div>
+            <div className="sensor-box" aria-label="Current field sensor readings">
+              <div className="sensor-box-item">
+                <FaThermometerHalf aria-hidden="true" />
+                <div>
+                  <small>Temperature</small>
+                  <strong>{sensorData?.temperature ?? "--"}°C</strong>
+                </div>
+              </div>
+              <div className="sensor-box-item">
+                <FaTint aria-hidden="true" />
+                <div>
+                  <small>Humidity</small>
+                  <strong>{sensorData?.humidity ?? "--"}%</strong>
+                </div>
+              </div>
+              <div className="sensor-box-item">
+                <FaFlask aria-hidden="true" />
+                <div>
+                  <small>Soil pH</small>
+                  <strong>{sensorData?.ph ?? "--"}</strong>
+                </div>
+              </div>
+              {sensorData?.timestamp && (
+                <p className="sensor-box-updated">Updated {sensorData.timestamp}</p>
               )}
             </div>
-            <div style={{ marginBottom: "20px", marginTop: "10px" }}>
-              {recommendationLoading && <p>Loading...</p>}
-              {recommendationError && <p style={{ color: "red" }}>Error: {recommendationError}</p>}
-              {!recommendationLoading && !recommendationError && topRecommendations.length > 0 && (
-                <div style={{ display: "flex", gap: "16px", flexWrap: "wrap" }}>
-                  {topRecommendations.slice(0, 4).map((cropName, index) => {
+            <div className="recommendation-results">
+              {recommendationLoading && visibleRecommendations.length === 0 && <p>Loading...</p>}
+              {recommendationError && visibleRecommendations.length === 0 && <p style={{ color: "red" }}>Error: {recommendationError}</p>}
+              {!recommendationLoading && visibleRecommendations.length > 0 && (
+                <div className="userdash-recommendations-grid">
+                  {visibleRecommendations.slice(0, 3).map((cropName, index) => {
                     const cropDetails = cropsFromDB.find(
                       (c) => c.name?.toLowerCase().trim() === cropName.toLowerCase().trim()
+                    ) || recommendedCrops.find(
+                      (crop) => crop.name?.toLowerCase().trim() === cropName.toLowerCase().trim()
                     );
                     return (
                       <button
-                        key={index}
-                        style={{
-                          background: "#4c6824",
-                          color: "#fff",
-                          borderRadius: "12px",
-                          padding: "18px 24px",
-                          minWidth: "160px",
-                          minHeight: "60px",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontWeight: "bold",
-                          fontSize: "18px",
-                          boxShadow: "0 2px 8px rgba(76,104,36,0.08)",
-                          border: "none",
-                          cursor: cropDetails ? "pointer" : "not-allowed",
-                          opacity: cropDetails ? 1 : 0.5,
-                        }}
-                        disabled={!cropDetails}
+                        key={`${cropName}-${index}`}
+                        className="recommended-crop-button"
                         onClick={() => cropDetails && setSelectedRecommendedCrop(cropDetails)}
+                        aria-label={`View ${cropName} crop details`}
                       >
-                        {cropName}
+                        <span className="recommended-crop-main">
+                          <img src={cropDetails?.image || getCropImage(cropName)} alt="" />
+                          <span className="recommended-crop-copy">
+                            <strong>{cropName}</strong>
+                            <em>Highly Suitable</em>
+                          </span>
+                        </span>
+                        <small className="recommended-crop-description">{cropDetails?.description || "A suitable crop for your current field conditions."}</small>
+                        <span className="crop-card-action">View Details <FaArrowRight aria-hidden="true" /></span>
                       </button>
                     );
                   })}
-
-                  {selectedRecommendedCrop && (
-                    <div className="crop-modal-overlay" onClick={() => setSelectedRecommendedCrop(null)}>
-                      <div className="crop-modal-card" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          className="crop-modal-close"
-                          onClick={() => setSelectedRecommendedCrop(null)}
-                          aria-label="Close"
-                        >
-                          ×
-                        </button>
-                        <h1 className="crop-modal-title">{selectedRecommendedCrop.name}</h1>
-                        <p className="crop-modal-desc">{selectedRecommendedCrop.description}</p>
-                        <img
-                          src={selectedRecommendedCrop.image}
-                          alt={selectedRecommendedCrop.name}
-                          className="crop-modal-img"
-                        />
-                        <div className="crop-modal-footer">
-                          <span>Fertilizer Type: {selectedRecommendedCrop.fertilizerType}</span>
-                          <span>Fertilizer Amount: {selectedRecommendedCrop.fertilizerAmount}</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
                 </div>
               )}
+              {!recommendationLoading && !recommendationError && visibleRecommendations.length === 0 && (
+                <p>No crop recommendations available for this location yet.</p>
+              )}
             </div>
-          </div>
-
-          {/* Filter selector */}
-          <div
-            className="userdash-charts userdash-filter-charts"
-            ref={filterRef}
-          >
-            <div className="userdash-filter-card">
-              <h3 className="userdash-filter-title">
-                Filter
-              </h3>
-
-              {/* Date Range Filter */}
-              <div className="userdash-filter-row" style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "18px" }}>
-                <label style={{ fontWeight: 600, marginRight: 4 }}>From:</label>
-                <input
-                  type="date"
-                  value={filterFrom}
-                  onChange={e => setFilterFrom(e.target.value)}
-                  style={{ padding: "6px", borderRadius: "6px", border: "1px solid #b2c59b" }}
-                />
-                <label style={{ fontWeight: 600, marginLeft: 8, marginRight: 4 }}>To:</label>
-                <input
-                  type="date"
-                  value={filterTo}
-                  onChange={e => setFilterTo(e.target.value)}
-                  style={{ padding: "6px", borderRadius: "6px", border: "1px solid #b2c59b" }}
-                />
-                <button
-                  style={{
-                    background: "#316109",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: "6px",
-                    padding: "7px 18px",
-                    fontWeight: 600,
-                    marginLeft: 8,
-                    cursor: "pointer"
-                  }}
-                  onClick={handleApplyFilters}
-                >
-                  Apply Filters
-                </button>
-              </div>
-
-              {/* Period/Month/Year Filter */}
-                
-            </div>
-          </div>
-
-          {/* Charts */}
-          <div
-            className="userdash-charts"
-            style={{ display: "flex", gap: "40px", padding: "0 0 20px" }}
-          >
-            {/* Total Harvested */}
-            <div
-              style={{
-                flex: 1,
-                backgroundColor: "#fff",
-                borderRadius: "16px",
-                padding: "2rem",
-                boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
-              }}
-              ref={barChartRef}
-            >
-              <h3 style={{ color: "#4c6824", marginBottom: "10px" }}>
-                Total Harvested ({filterPeriod})
-              </h3>
-              <p
-                style={{
-                  fontSize: "24px",
-                  fontWeight: "bold",
-                  marginBottom: "20px",
-                }}
-              >
-                {totalKilos.toFixed(2)} kg
-              </p>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={aggregatedHarvestData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="crop" />
-                  <YAxis />
-                  <Tooltip />
-                  <Bar dataKey="kilos" fill="#4c6824" radius={[8, 8, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-
-            {/* Top 5 Harvest Crops */}
-            <div
-              style={{
-                flex: 1,
-                backgroundColor: "#fff",
-                borderRadius: "16px",
-                padding: "2rem",
-                boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
-              }}
-              ref={pieChartRef}
-            >
-              <h3 style={{ color: "#4c6824", marginBottom: "10px" }}>
-                Top 5 Harvested Crops ({filterPeriod})
-              </h3>
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={top5HarvestData}
-                    dataKey="kilos"
-                    nameKey="crop"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={100}
-                    label
+            {selectedRecommendedCrop && (
+              <div className="crop-modal-overlay" onClick={() => setSelectedRecommendedCrop(null)}>
+                <div className="crop-modal-card" onClick={(e) => e.stopPropagation()}>
+                  <button
+                    className="crop-modal-close"
+                    onClick={() => setSelectedRecommendedCrop(null)}
+                    aria-label="Close"
                   >
-                    {top5HarvestData.map((entry, idx) => (
-                      <Cell key={idx} fill={pieColors[idx % pieColors.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
+                    ×
+                  </button>
+                  <h1 className="crop-modal-title">{selectedRecommendedCrop.name}</h1>
+                  <p className="crop-modal-desc">{selectedRecommendedCrop.description}</p>
+                  <img
+                    src={selectedRecommendedCrop.image || getCropImage(selectedRecommendedCrop.name)}
+                    alt={selectedRecommendedCrop.name}
+                    className="crop-modal-img"
+                  />
+                  <div className="crop-modal-footer">
+                    <span>Fertilizer Type: {selectedRecommendedCrop.fertilizerType}</span>
+                    <span>Fertilizer Amount: {selectedRecommendedCrop.fertilizerAmount}</span>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
+
+          <section className="harvest-summary" aria-labelledby="harvest-summary-title">
+            <h2 id="harvest-summary-title"><FaSeedling aria-hidden="true" /> Harvest Summary</h2>
+            <form className="harvest-summary-filter" ref={filterRef} onSubmit={handleApplyFilters}>
+              <label htmlFor="harvest-filter-from">From date</label>
+              <input
+                id="harvest-filter-from"
+                type="date"
+                value={filterFrom}
+                max={filterTo || undefined}
+                onChange={(event) => setFilterFrom(event.target.value)}
+                required
+              />
+              <label htmlFor="harvest-filter-to">To date</label>
+              <input
+                id="harvest-filter-to"
+                type="date"
+                value={filterTo}
+                min={filterFrom || undefined}
+                onChange={(event) => setFilterTo(event.target.value)}
+                required
+              />
+              <button className="dashboard-filter-button" type="submit">Apply Filters</button>
+            </form>
+            {appliedDateRange && (
+              <p className="harvest-summary-range-note">
+                Selected Range Total includes all harvests in the date range. Monthly and yearly totals are limited to the To date’s month and year.
+              </p>
+            )}
+            <div className="harvest-summary-grid">
+              <article className="harvest-summary-item">
+                <span className="harvest-summary-icon"><FaSun aria-hidden="true" /></span>
+                <div><p>{appliedDateRange ? "Selected Range Total" : "Daily Total"}</p><strong>{(appliedDateRange ? harvestSummary.rangeTotal : harvestSummary.daily).toLocaleString(undefined, { maximumFractionDigits: 1 })} kg</strong><small>{appliedDateRange ? `${appliedDateRange.from} to ${appliedDateRange.to}` : "Harvested today"}</small></div>
+              </article>
+              <article className="harvest-summary-item">
+                <span className="harvest-summary-icon"><FaCalendarAlt aria-hidden="true" /></span>
+                <div><p>Monthly Total</p><strong>{harvestSummary.monthly.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg</strong><small>{appliedDateRange ? `Through ${appliedDateRange.to}` : "This month"}</small></div>
+              </article>
+              <article className="harvest-summary-item">
+                <span className="harvest-summary-icon"><FaChartBar aria-hidden="true" /></span>
+                <div><p>Yearly Total</p><strong>{harvestSummary.yearly.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg</strong><small>{appliedDateRange ? `Through ${appliedDateRange.to}` : "This year"}</small></div>
+              </article>
+            </div>
+          </section>
         </div>
-        </div> {/* End userdash-main-content */}
-
-
+      </div> {/* End userdash-layout */}
+      <DeviceTutorialModal
+        open={showDeviceTutorial}
+        onClose={() => setShowDeviceTutorial(false)}
+      />
       {/* ---------------------------
             TUTORIAL OVERLAY UI
           --------------------------- */}
       {tourOpen && (
         <>
-          {/* Controls bar */}
           <div
             className="userdash-tutorial-controls"
             role="group"
@@ -1235,10 +1055,8 @@ useEffect(() => {
             </button>
           </div>
 
-          {/* Highlight target */}
           <Highlight rect={rects[steps[tourStep].key]} />
 
-          {/* Tooltip bubble */}
           <TipBubble
             rect={rects[steps[tourStep].key]}
             number={tourStep + 1}

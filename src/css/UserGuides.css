@@ -1,70 +1,183 @@
+/* User guides — crop learning library */
+:root {
+  --ug-ink: #173126;
+  --ug-muted: #708078;
+  --ug-green: #286346;
+  --ug-deep: #174431;
+  --ug-lime: #b8d77b;
+  --ug-line: #deeadf;
+}
+
 .userguides-container {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
+  min-height: 100vh;
+  color: var(--ug-ink);
+  background:
+    radial-gradient(circle at 89% 4%, #dceec9 0, #dceec9 9%, transparent 27%),
+    linear-gradient(135deg, #eff7ed, #fbfdf9 56%, #eef6eb);
+  font-family: Inter, "Segoe UI", sans-serif;
 }
 
 .userguides-content {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: 20px;
+  width: min(1200px, 100%);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: clamp(38px, 6vw, 76px) clamp(20px, 5vw, 56px);
 }
 
 .userguides-header {
-    color: var(--primary-color);
+  position: relative;
+  max-width: 690px;
+  margin-bottom: clamp(28px, 5vw, 48px);
+}
+
+.userguides-header::before {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--ug-green);
+  content: "GROW SMARTER";
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+.userguides-header h3 {
+  margin: 0;
+  color: var(--ug-ink);
+  font-size: clamp(2rem, 4.5vw, 3.35rem);
+  font-weight: 800;
+  letter-spacing: -.06em;
+  line-height: 1.04;
+}
+
+.userguides-header h3::after {
+  display: block;
+  width: 54px;
+  height: 5px;
+  margin-top: 19px;
+  border-radius: 99px;
+  background: var(--ug-lime);
+  content: "";
+}
+
+.userguides-header::after {
+  display: block;
+  max-width: 510px;
+  margin-top: 17px;
+  color: var(--ug-muted);
+  content: "Practical crop guides and field-tested techniques to help you make better decisions at every stage.";
+  font-size: 1rem;
+  line-height: 1.7;
 }
 
 .userguides-guides-list {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 40px;
-    margin-top: 20px;
-    justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 21px;
 }
 
 .userguides-guides-card {
-   display: flex;
-   flex-direction: column;
-   width: 375px;
-   border: solid 1px black;
-   height: 200px;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ug-line);
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 11px 25px rgba(32, 73, 45, .07);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
 }
 
-.userguides-card-content {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
+.userguides-guides-card:hover {
+  border-color: #b8d6b9;
+  box-shadow: 0 17px 33px rgba(32, 73, 45, .13);
+  transform: translateY(-6px);
 }
+
+.userguides-card-content { display: flex; flex-direction: column; min-height: 100%; }
 
 .userguides-card-image {
-    width: 100%;
-    height: 100px;
+  position: relative;
+  height: 175px;
+  overflow: hidden;
+  background: #e9f1e5;
+}
+
+.userguides-card-image::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 52%, rgba(18, 53, 32, .25));
+  content: "";
+  pointer-events: none;
 }
 
 .userguides-card-image img {
-    width: 100%;
-    height: 100px;
-    object-fit: cover;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .45s ease;
 }
+.userguides-guides-card:hover .userguides-card-image img { transform: scale(1.07); }
 
-.userguides-card-description {
-    padding: 10px;
-    color: gray;
-    height: 100%;
-}
+.userguides-card-description { flex: 1; padding: 18px 19px 8px; }
+.userguides-card-description p { display: -webkit-box; margin: 0; overflow: hidden; color: #3e5447; font-size: .96rem; font-weight: 670; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 
-.userguides-card-footer {
-    display: flex;
-    width: 100%;
-    flex-direction: row-reverse;
-    padding: 10px;
-    font-size: .8rem;
-    color: var(--primary-color);
-}
-
+.userguides-card-footer { display: flex; justify-content: flex-end; padding: 11px 19px 18px; }
 .userguides-card-footer a {
-    color: var(--primary-color);
-    text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ug-green);
+  text-decoration: none;
+  font-size: .82rem;
+  font-weight: 800;
+  letter-spacing: .02em;
+  transition: color .2s ease, gap .2s ease;
+}
+.userguides-card-footer a::after { content: "→"; font-size: 1.08em; }
+.userguides-card-footer a:hover { gap: 11px; color: var(--ug-deep); }
+
+/* Navbar is bundled with this user-facing view. */
+.userguides-container .userdash-topnav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 70px;
+  padding: 0 5.5vw;
+  border-bottom: 1px solid var(--ug-line);
+  background: rgba(255,255,255,.86);
+  box-shadow: 0 3px 14px rgba(31, 71, 43, .04);
+}
+.userguides-container .userdash-logo { display: flex; align-items: center; }
+.userguides-container .userdash-topnav-buttons { display: flex; align-items: center; gap: 7px; }
+.userguides-container .userdash-topnav-buttons a { text-decoration: none; }
+.userguides-container .userdash-topnav-buttons button {
+  padding: 9px 13px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 700;
+}
+.userguides-container .userdash-topnav-profile { position: relative; }
+.userguides-container .userdash-topnav-profile img { display: block; width: 37px; height: 37px; border: 2px solid #d9e9d0; border-radius: 50%; object-fit: cover; cursor: pointer; }
+.userguides-container .userdash-dropdown { position: absolute; top: 46px; right: 0; z-index: 10; display: grid; min-width: 135px; padding: 7px; border: 1px solid var(--ug-line); border-radius: 10px; background: #fff; box-shadow: 0 12px 26px rgba(23, 59, 36, .14); }
+.userguides-container .userdash-dropdown a { padding: 8px; border-radius: 6px; color: var(--ug-ink); text-decoration: none; font-size: .84rem; }
+.userguides-container .userdash-dropdown a:hover { background: #f1f7ed; }
+
+@media (max-width: 680px) {
+  .userguides-container .userdash-topnav { min-height: 62px; padding: 0 17px; }
+  .userguides-container .userdash-logo img { width: 78px !important; height: auto !important; }
+  .userguides-container .userdash-topnav-buttons button { padding: 8px 9px; font-size: .72rem; }
+  .userguides-content { padding-top: 43px; }
+  .userguides-guides-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+  .userguides-card-image { height: 126px; }
+  .userguides-card-description { padding: 13px 13px 5px; }
+  .userguides-card-description p { font-size: .82rem; }
+  .userguides-card-footer { padding: 8px 13px 13px; }
+}
+
+@media (max-width: 390px) {
+  .userguides-container .userdash-topnav-buttons button { padding: 7px 6px; font-size: .65rem; }
+  .userguides-guides-list { grid-template-columns: 1fr; }
+  .userguides-card-image { height: 170px; }
 }

@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
 import "../css/UserLogin.css";
 import { Link, useNavigate } from "react-router-dom";
+import { FaEnvelope, FaEye, FaEyeSlash, FaLock, FaUser, FaUsers } from "react-icons/fa";
 import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { auth, db } from "../firebase.js";
-import logo from "../images/newlogo.png";
+import logo from "../images/soflogo.png";
 
 import Swal from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
@@ -19,6 +20,7 @@ import {
 export default function UserLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -79,7 +81,7 @@ export default function UserLogin() {
               <br>
               <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #007bff;">
                 <p><strong>📧 Administrator Contact:</strong></p>
-                <p style="margin: 5px 0; color: #007bff; font-weight: 600;">farmtechcapstone@gmail.com</p>
+                <p style="margin: 5px 0; color: #007bff; font-weight: 600;">Contact our administrator</p>
               </div>
               <br>
               <p style="font-size: 14px; color: #666;">
@@ -96,10 +98,10 @@ export default function UserLogin() {
         }).then((result) => {
           if (result.isConfirmed) {
             // Open email client with pre-filled information
-            const subject = encodeURIComponent('Account Denial Appeal - FarmTech Dashboard');
+            const subject = encodeURIComponent('Account Denial Appeal');
             const body = encodeURIComponent(`Dear Administrator,
 
-I am writing to appeal the denial of my FarmTech account application.
+I am writing to appeal the denial of my account application.
 
 Account Details:
 - Email: ${email}
@@ -132,7 +134,7 @@ ${profile.firstName} ${profile.lastName}`);
     } catch (error) {
       console.error("Login error:", error);
       let title = "Login failed";
-      let text = error.message;
+      let text = "Missing or insufficient permissions.";
       let icon = "error";
 
       switch (error.code) {
@@ -150,65 +152,110 @@ ${profile.firstName} ${profile.lastName}`);
           break;
       }
 
-      Swal.fire({ icon, title, text });
+      Swal.fire({
+        icon,
+        iconHtml: '<span class="userlogin-swal-cross">×</span>',
+        title,
+        text,
+        confirmButtonText: "OK",
+        buttonsStyling: false,
+        customClass: {
+          popup: "userlogin-swal-popup",
+          title: "userlogin-swal-title",
+          htmlContainer: "userlogin-swal-text",
+          confirmButton: "userlogin-swal-confirm",
+        },
+        width: 480,
+      });
     }
   };
 
   return (
     <div className="userlogin-container">
-      <div className="userlogin-left">
-        <div className="userlogin-title-container" />
-        <div className="userlogin-left-content">
-          <h1>Hi there!</h1>
-          <p>Welcome to FarmTech. Farmer's Dashboard</p>
-          <form onSubmit={handleLogin}>
-            <div className="userlogin-left-input">
-              <input
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-              <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+      <header className="userlogin-header">
+        <Link className="userlogin-brand" to="/" aria-label="Home">
+          <img src={logo} alt="Logo" />
+        </Link>
+        <p className="userlogin-tagline">Better Data. Healthier Crops. A sustainable Future.</p>
+      </header>
+
+      <main className="userlogin-main">
+        <section className="userlogin-intro" aria-label="Welcome">
+          <p className="userlogin-eyebrow">Welcome to</p>
+          <h1><span>Crops</span><strong>Guide</strong></h1>
+          <p className="userlogin-motto">Smart Agriculture, Greater Harvest</p>
+          <p className="userlogin-description">
+            Track your farm's data, get personalized recommendation, and make better decisions for a healthier and more productive harvest.
+          </p>
+        </section>
+
+        <section className="userlogin-panel" aria-label="Account login">
+          <div className="userlogin-tabs" aria-label="Account options">
+            <div className="userlogin-tab userlogin-tab-active" aria-current="page">
+              <FaUser aria-hidden="true" />
+              <span>Login</span>
             </div>
-                        <div className="userlogin-forgot">
-              <Link to="/forgot">
-                <span>Forgot Password?</span>
-              </Link>
-            </div>
-            <div className="userlogin-button">
-              <button type="submit" className="userlogin-login-btn">
-                Log In
-              </button>
-            </div>
-          </form>
-          <div className="userlogin-noaccount">
-            <p>
-              Don't have an account?{" "}
-              <Link to="/register">
-                <span>Click Here</span>
-              </Link>
+            <span className="userlogin-tab-divider" aria-hidden="true" />
+            <Link className="userlogin-tab" to="/register">
+              <FaUsers aria-hidden="true" />
+              <span>Sign Up</span>
+            </Link>
+          </div>
+
+          <div className="userlogin-panel-content">
+            <h2>Welcome Back!</h2>
+            <p className="userlogin-panel-subtitle">Sign in to continue to your CropsGuide account.</p>
+            <form onSubmit={handleLogin}>
+              <label className="userlogin-field">
+                <FaEnvelope aria-hidden="true" />
+                <input
+                  type="email"
+                  placeholder="Your Email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </label>
+              <label className="userlogin-field">
+                <FaLock aria-hidden="true" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Your Password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <button
+                  className="userlogin-password-toggle"
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
+                </button>
+              </label>
+              <div className="userlogin-options">
+                <label className="userlogin-remember">
+                  <input type="checkbox" />
+                  <span>Remember Me</span>
+                </label>
+                <Link to="/forgot">Forgot Password?</Link>
+              </div>
+              <button type="submit" className="userlogin-login-btn">Login <span aria-hidden="true">→</span></button>
+            </form>
+            <p className="userlogin-noaccount">
+              Don't have an account? <Link to="/register">Sign Up</Link>
             </p>
           </div>
-          
-        </div>
-      </div>
-      <div className="userlogin-right-content">
-        <div className="userlogin-logo-container">
-          <img
-            src={logo}
-            alt="FarmTech Logo"
-            className="userlogin-logo"
-          />
-          
-        </div>
+        </section>
+      </main>
+
+      <div className="userlogin-landscape" aria-hidden="true">
+        <span className="userlogin-sun" />
+        <span className="userlogin-hill userlogin-hill-back" />
+        <span className="userlogin-hill userlogin-hill-front" />
       </div>
     </div>
   );
