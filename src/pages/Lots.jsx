@@ -427,11 +427,12 @@ export default function Lots() {
     }
 
     try {
-      await updateDoc(doc(db, "lots", selectedLot.id), {
-        cropName: typedName,
-        plantingDate: selectedLot.plantingDate || "",
-        modifications: selectedLot.modifications || [],
-      });
+     await updateDoc(doc(db, "lots", selectedLot.id), {
+  cropType: selectedLot.cropType || "",
+  cropName: typedName,
+  plantingDate: selectedLot.plantingDate || "",
+  modifications: selectedLot.modifications || [],
+});
       Swal.fire({
         icon: "success",
         title: "Saved",
@@ -849,8 +850,27 @@ export default function Lots() {
                 <div>
                   <h3 id="lots-view-title">Lot #{selectedLot.lotName || selectedLot.id.slice(0, 7)}</h3>
                   <p>
-                    {selectedLot.cropType || "No crop type"}
-                    <span className="lots-vm-sep">•</span>
+<select
+  className="lots-vm-type-select"
+  aria-label="Crop type"
+  value={selectedLot.cropType || ""}
+  onChange={(e) =>
+    setSelectedLot((prev) => ({
+      ...prev,
+      cropType: e.target.value,
+      cropName: "", // names depend on the type, so re-pick it
+    }))
+  }
+>
+  <option value="">No crop type</option>
+  {/* keeps older records visible if their type isn't in the list */}
+  {selectedLot.cropType && !CROP_TYPES.includes(selectedLot.cropType) && (
+    <option value={selectedLot.cropType}>{selectedLot.cropType}</option>
+  )}
+  {CROP_TYPES.map((type) => (
+    <option key={type} value={type}>{type}</option>
+  ))}
+</select>                    <span className="lots-vm-sep">•</span>
                     {Number(selectedLot.lotSize || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })} m²
                     <span className={`lot-status lot-status-${viewStatus.toLowerCase().replace(/\s+/g, "-")}`}>
                       {viewStatus}

@@ -1484,3 +1484,23 @@ html body div.modal .lots-vm-footer .lots-vm-btn { width: 100% !important; }
   html body div.modal .lots-vm-footer { grid-template-columns: minmax(0, 1fr) !important; }
   html body div.modal .lots-vm-hbtn { flex: 1 1 auto; }
 }
+
+.lots-vm-type-select {
+  padding: 0 26px 0 10px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lots-vm-type-select:focus-visible {
+  outline: 2px solid #8fa477;
+  outline-offset: 2px;
+}
+
+.lots-vm-type-select option {
+  background: #fff;
+  color: #1f2937;
+}
