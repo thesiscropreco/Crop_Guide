@@ -63,12 +63,6 @@ button, input {
   z-index: 1;
 }
 
-.userlogin-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding: 24px 74px 0 56px;
-}
 
 .userlogin-brand {
   display: inline-flex;
@@ -520,7 +514,8 @@ body:has(.userlogin-container) {
   grid-template-columns: minmax(0, 1.2fr) minmax(400px, 0.9fr);
   align-items: center;
   gap: clamp(40px, 7vw, 110px);
-  padding: 48px 0 36px;
+  margin: 0;
+  padding: 0 0 36px;
 }
 
 .userlogin-intro {
@@ -851,7 +846,7 @@ body:has(.userlogin-container) {
   .userlogin-main {
     grid-template-columns: 1fr;
     gap: 24px;
-    padding: 30px 0 12px;
+    padding: 0 0 12px;
   }
 
   .userlogin-intro {

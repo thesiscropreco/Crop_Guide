@@ -269,8 +269,8 @@ export default function Register() {
         <section className="register-intro" aria-label="Welcome">
           <p className="register-eyebrow">Welcome to</p>
           <h1><span>Crops</span><strong>Guide</strong></h1>
-          <p className="register-motto">Smart Agriculture, Greater Harvest</p>
-          <p className="register-description">
+          <p className="register-motto" style={{color:"White"}}>Smart Agriculture, Greater Harvest</p>
+          <p className="register-description" style={{color:"White"}}>
             Track your farm's data, get personalized recommendation, and make better decisions for a healthier and more productive harvest.
           </p>
         </section>

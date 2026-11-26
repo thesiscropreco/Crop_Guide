@@ -262,7 +262,7 @@
 .crop-modal-footer { display:flex; flex-wrap:wrap; gap:8px 20px; color:var(--dash-green); font-size:.87rem; font-weight:700; }
 .userdash-bell-container { position:relative; cursor:pointer; font-size:21px; }
 .userdash-bell-badge { position:absolute; top:-7px; right:-8px; display:grid; min-width:17px; height:17px; place-items:center; border-radius:50%; color:#fff; background:#c45243; font-size:.62rem; font-weight:800; }
-.userdash-notif-dropdown { position:absolute; top:35px; right:0; z-index:1000; width:min(355px,calc(100vw - 28px)); max-height:430px; padding:10px; overflow:auto; border:1px solid var(--dash-line); border-radius:7px; background:var(--dash-card); box-shadow:0 14px 32px #17251b2b; }
+.userdash-notif-dropdown { position:fixed; top:35px; right:0; z-index:9999; width:min(355px,calc(100vw - 28px)); max-height:430px; padding:10px; overflow:auto; border:1px solid var(--dash-line); border-radius:7px; background:var(--dash-card); box-shadow:0 14px 32px #17251b2b; }
 .userdash-notif-header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px 11px; }
 .userdash-notif-title { margin:0; font-weight:780; }
 .userdash-notif-clear,.userdash-notif-set-time { padding:5px 9px; border:1px solid var(--dash-line); border-radius:4px; color:var(--dash-green); background:#fff; cursor:pointer; font-weight:700; }

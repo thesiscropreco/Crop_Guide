@@ -103,7 +103,7 @@ export default function Landing() {
           <div className="cg-about-banner" style={{ "--about-image": `url(${farmStory})` }}>
             <div className="cg-about-banner-copy">
               <h2>About CropsGuide</h2>
-              <p>CropsGuide is an IoT-based agriculture monitoring and crop recommendation system developed by five Information Technology students at National University - Dasmariñas to support farmers in Cavite.</p>
+              <p>CropGuide is an IoT-based agriculture monitoring and crop recommendation system developed by five Information Technology students at Rizal Technological University (RTU)  to support farmers in Antipolo.</p>
             </div>
           </div>
           <div className="cg-section-inner cg-about-content">
@@ -179,8 +179,14 @@ export default function Landing() {
             <div className="cg-contact-card cg-contact-info">
               <h2>Get In Touch</h2>
               <div className="cg-contact-details">
-                <a href="mailto:farmtechcapstone@gmail.com"><FaEnvelope aria-hidden="true" /><span><strong>Email Us</strong><small>farmtechcapstone@gmail.com</small></span></a>
-                <a href="tel:+63456907890"><FaPhone aria-hidden="true" /><span><strong>Call us</strong><small>+63 456 7890</small></span></a>
+                      <a href="mailto:thesiscropreco@gmail.com">
+                        <FaEnvelope aria-hidden="true" />
+                        <span>
+                          <strong>Email Us</strong>
+                          <small>thesiscropreco@gmail.com</small>
+                        </span>
+                      </a>               
+                       <a href="tel:+63456907890"><FaPhone aria-hidden="true" /><span><strong>Call us</strong><small>+63 456 7890</small></span></a>
                 <div><FaMapMarkerAlt aria-hidden="true" /><span><strong>Visit Us</strong><small>Rizal Technological University<br />Boni Campus, Mandaluyong City</small></span></div>
               </div>
             </div>
@@ -220,7 +226,7 @@ export default function Landing() {
       </main>
 
       <footer className="cg-footer">
-        <Link to="/" className="cg-footer-brand"><img src={logo} alt="CropsGuide" /></Link>
+        <Link to="/" className="cg-footer-brand"><img src={logo} alt="CropsGuide" style={{width:"100%"}}/></Link>
         <p>Smart Agriculture <span>•</span> Better Harvest <span>•</span> A Suitable Future</p>
         <div className="cg-footer-social"><a href="https://facebook.com" aria-label="Facebook"><FaFacebookF /></a><a href="mailto:farmtechcapstone@gmail.com" aria-label="Email"><FaEnvelope /></a></div>
       </footer>

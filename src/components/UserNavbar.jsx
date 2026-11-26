@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import DefaultPic from "../assets/default-profile.png";
 import { db, auth } from "../firebase.js";
@@ -112,8 +113,8 @@ export default function ProfileNavbar() {
             </div>
 
             {/* Logout Confirmation Modal */}
-            {showLogoutModal && (
-                <div className="modal-overlay">
+            {showLogoutModal && createPortal(
+                <div className="modal-overlay" style={{ zIndex: 10000 }}>
                     <div className="modal-content">
                         <h3>Confirm Logout</h3>
                         <p>Are you sure you want to log out?</p>
@@ -129,7 +130,8 @@ export default function ProfileNavbar() {
                             </button>
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </>
     );

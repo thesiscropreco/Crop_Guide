@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { FaBell } from "react-icons/fa";
 import "../css/Userdash.css"; // Ensure this CSS file has the correct styles
 import {
@@ -19,6 +20,8 @@ function formatTime(date) {
 
 export function NotificationBell() {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [notifPosition, setNotifPosition] = useState(null);
+  const bellRef = useRef(null);
   const [notifications, setNotifications] = useState(() => getNotificationState().notifications);
   const [unreadCount, setUnreadCount] = useState(() => getNotificationState().unreadCount);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -52,6 +55,30 @@ export function NotificationBell() {
     if (isNotifOpen) {
       markNotificationsRead();
     }
+  }, [isNotifOpen]);
+
+  useLayoutEffect(() => {
+    if (!isNotifOpen) return;
+
+    const updatePosition = () => {
+      const bell = bellRef.current;
+      if (!bell) return;
+
+      const rect = bell.getBoundingClientRect();
+      const maxHeight = Math.min(430, window.innerHeight - 28);
+      setNotifPosition({
+        top: Math.max(14, Math.min(rect.bottom + 8, window.innerHeight - maxHeight - 14)),
+        right: Math.max(14, Math.min(window.innerWidth - rect.right, window.innerWidth - 434)),
+      });
+    };
+
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
   }, [isNotifOpen]);
 
   // Handle setting a new scheduled notification
@@ -104,6 +131,7 @@ export function NotificationBell() {
   return (
     <>
       <div
+        ref={bellRef}
         className="userdash-bell-container"
         onClick={() => setIsNotifOpen((open) => !open)}
         role="button"
@@ -115,8 +143,15 @@ export function NotificationBell() {
           <span className="userdash-bell-badge">{unreadCount}</span>
         )}
 
-        {isNotifOpen && (
-          <div className="userdash-notif-dropdown">
+        {isNotifOpen && notifPosition && createPortal(
+          <div
+            className="userdash-notif-dropdown"
+            style={{
+              top: notifPosition.top,
+              right: notifPosition.right,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="userdash-notif-header">
               <strong className="userdash-notif-title">Notifications</strong>
               <div style={{ display: 'flex', gap: '8px' }}>
@@ -170,7 +205,8 @@ export function NotificationBell() {
                 </div>
               ))
             )}
-          </div>
+          </div>,
+          document.body
         )}
       </div>
 

@@ -10,30 +10,24 @@ import DefaultPic from "../assets/default-profile.png";
 import FarmBG from "../images/FarmBG.png";
 
 const LOCATIONS = [
-  "Alfonso",
-  "Amadeo",
-  "Bacoor",
-  "Carmona",
-  "Cavite City",
-  "Dasmarinas",
-  "General Emilio Aguinaldo",
-  "General Mariano Alvarez",
-  "General Trias",
-  "Imus",
-  "Indang",
-  "Kawit",
-  "Magallanes",
-  "Maragondon",
-  "Mendez",
-  "Naic",
-  "Noveleta",
-  "Rosario",
-  "Silang",
-  "Tagaytay",
-  "Tanza",
-  "Ternate",
-  "Trece Martires"
+  "Bagong Nayon",
+  "Beverly Hills",
+  "Calawis"      ,
+  "Cupang"        ,
+  "Dalig"         ,
+  "Dela Paz"    ,
+  "Mambugan"   ,    
+  "Mayamot" ,
+  "Munting Dilaw",
+  "San Isidro",
+  "San Jose",
+  "San Juan",
+  "San Luis",
+  "San Roque" ,
+  "Santa Cruz"
 ];
+
+  
 
 export default function Profile() {
   const [isEditing, setIsEditing] = useState(false);

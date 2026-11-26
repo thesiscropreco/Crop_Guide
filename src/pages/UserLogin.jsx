@@ -183,8 +183,8 @@ ${profile.firstName} ${profile.lastName}`);
         <section className="userlogin-intro" aria-label="Welcome">
           <p className="userlogin-eyebrow">Welcome to</p>
           <h1><span>Crops</span><strong>Guide</strong></h1>
-          <p className="userlogin-motto">Smart Agriculture, Greater Harvest</p>
-          <p className="userlogin-description">
+          <p className="userlogin-motto" style={{color:"White"}}>Smart Agriculture, Greater Harvest</p>
+          <p className="userlogin-description" style={{color:"White"}}>
             Track your farm's data, get personalized recommendation, and make better decisions for a healthier and more productive harvest.
           </p>
         </section>
