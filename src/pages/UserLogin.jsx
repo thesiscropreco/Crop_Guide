@@ -179,7 +179,7 @@ ${profile.firstName} ${profile.lastName}`);
         <p className="userlogin-tagline">Better Data. Healthier Crops. A sustainable Future.</p>
       </header>
 
-      <main className="userlogin-main">
+      <main className="userlogin-main" style={{marginTop:"-100px"}}>
         <section className="userlogin-intro" aria-label="Welcome">
           <p className="userlogin-eyebrow">Welcome to</p>
           <h1><span>Crops</span><strong>Guide</strong></h1>

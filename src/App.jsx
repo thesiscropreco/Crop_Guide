@@ -17,6 +17,12 @@ const UserTechniques = lazy(() => import("./pages/UserUI/UserTechniques"));
 const UserProfile = lazy(() => import("./pages/UserUI/UserProfile"));
 const ManualGuide = lazy(() => import("./pages/ManualGuide"));
 
+function RequireSession({ children }) {
+  return localStorage.getItem("user_uid")
+    ? children
+    : <Navigate to="/" replace />;
+}
+
 
 function App() {
   return (
@@ -28,9 +34,9 @@ function App() {
             <Route path="/userlogin" element={<UserLogin />} />
             <Route path="/forgot" element={<Forgot />} />
             <Route path="/userdash" element={<UserDash />} />
-            <Route path="/lots" element={<Lots />} />
+            <Route path="/lots" element={<RequireSession><Lots /></RequireSession>} />
             <Route path="/guides" element={<Guides />} />
-            <Route path="/profile" element={<Profile />} />
+            <Route path="/profile" element={<RequireSession><Profile /></RequireSession>} />
             <Route path="/register" element={<Register />} />
             <Route path="/techniques" element={<Techniques />} />
             <Route path="/usermarket" element={<UserMarket />} />
@@ -39,7 +45,7 @@ function App() {
             <Route path="/usertechniques" element={<UserTechniques />} />
             <Route path="/userprofile" element={<UserProfile />} />
             <Route path="/crop-records" element={<Navigate to="/lots" replace />} />
-            <Route path="/manual-guide" element={<ManualGuide />} />
+            <Route path="/manual-guide" element={<RequireSession><ManualGuide /></RequireSession>} />
 
           </Routes>
         </Suspense>

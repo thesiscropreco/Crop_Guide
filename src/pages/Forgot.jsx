@@ -33,8 +33,8 @@ export default function Forgot() {
     };
 
     return (
-        <main className="forgot-container">
-            <header className="forgot-header">
+        <main className="forgot-container" style={{display:"flex"}}>
+            <header className="forgot-header" >
                 <Link className="forgot-brand" to="/userlogin" aria-label="Back to login">
                     <img src={logo} alt="CropsGuide" />
                 </Link>
@@ -42,7 +42,7 @@ export default function Forgot() {
             </header>
 
             <div className="forgot-main">
-                <section className="forgot-intro" aria-labelledby="forgot-title">
+                <section className="forgot-intro" aria-labelledby="forgot-title" style={{marginTop:"200px"}}>
                     <p className="forgot-eyebrow">Forgot Password</p>
                     <h1 id="forgot-title">Reset Your<br />Password</h1>
                     <p className="forgot-description">
@@ -50,7 +50,7 @@ export default function Forgot() {
                     </p>
                 </section>
 
-                <section className="forgot-panel" aria-labelledby="forgot-panel-title">
+                <section className="forgot-panel" aria-labelledby="forgot-panel-title" style={{marginRight:"150px"}}>
                     <div className="forgot-icon" aria-hidden="true"><FaEnvelope /></div>
                     <h2 id="forgot-panel-title">Enter your Email Address</h2>
                     <p className="forgot-panel-subtitle">We’ll send you a password reset link to your email</p>

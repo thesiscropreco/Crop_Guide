@@ -10,6 +10,9 @@ import DefaultPic from "../assets/default-profile.png";
 import FarmBG from "../images/FarmBG.png";
 
 const LOCATIONS = [
+  "Sitio Bosoboso",
+  "Sitio Paenaan",
+  "Sitio Batangas",
   "Bagong Nayon",
   "Beverly Hills",
   "Calawis"      ,

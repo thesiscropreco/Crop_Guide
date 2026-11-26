@@ -265,7 +265,7 @@ export default function Register() {
         <p className="register-tagline">Better Data. Healthier Crops. A sustainable Future.</p>
       </header>
 
-      <main className="register-main">
+      <main className="register-main" style={{marginTop:"-80px", marginRight:"100px"}}>
         <section className="register-intro" aria-label="Welcome">
           <p className="register-eyebrow">Welcome to</p>
           <h1><span>Crops</span><strong>Guide</strong></h1>
