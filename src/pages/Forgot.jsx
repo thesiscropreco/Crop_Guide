@@ -57,7 +57,7 @@ export default function Forgot() {
 
                     <form className="forgot-form" onSubmit={handlePasswordReset}>
                         <label className="forgot-email-field">
-                            <FaEnvelope aria-hidden="true" />
+                            <FaEnvelope aria-hidden="true" /> 
                             <input
                                 type="email"
                                 placeholder="Email Address"
