@@ -31,7 +31,192 @@ import {
   getDoc,
 } from "firebase/firestore";
 import { db } from "../firebase.js";
-
+const hs = {
+  section: {
+    gridColumn: "1 / -1",
+    boxSizing: "border-box",
+    width: "100%",
+    margin: 0,
+    background: "#fff",
+    border: "1px solid #e3ebd6",
+    borderRadius: 20,
+    padding: 24,
+    boxShadow: "0 6px 20px rgba(76,104,36,0.08)",
+    textAlign: "left",
+  },
+  header: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 12,
+    marginBottom: 18,
+  },
+  title: {
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+    margin: 0,
+    fontSize: "1.25rem",
+    color: "#243318",
+  },
+  titleIcon: {
+    display: "grid",
+    placeItems: "center",
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    background: "#4c6824",
+    color: "#fff",
+    fontSize: 16,
+  },
+  presets: { display: "flex", flexWrap: "wrap", gap: 8 },
+  preset: {
+    border: "1px solid #d3e0bf",
+    background: "#f4f8ec",
+    color: "#3d5a1c",
+    fontSize: 13,
+    fontWeight: 600,
+    padding: "7px 14px",
+    borderRadius: 999,
+    cursor: "pointer",
+  },
+  form: {
+    display: "flex",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "flex-end",
+    justifyContent: "flex-start",
+    gap: 14,
+    width: "100%",
+    boxSizing: "border-box",
+    margin: "0 0 16px",
+    padding: 16,
+    background: "#f7faf2",
+    border: "1px solid #e3ebd6",
+    borderRadius: 16,
+  },
+  field: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "stretch",
+    gap: 6,
+    flex: "1 1 200px",
+    minWidth: 170,
+    maxWidth: 280,
+  },
+  label: {
+    margin: 0,
+    fontSize: 13,
+    fontWeight: 700,
+    letterSpacing: "0.04em",
+    textTransform: "uppercase",
+    color: "#5d7340",
+  },
+  inputWrap: {
+    display: "flex",
+    alignItems: "center",
+    background: "#fff",
+    border: "1.5px solid #d3e0bf",
+    borderRadius: 12,
+    padding: "0 12px",
+  },
+  inputIcon: { color: "#4c6824", flexShrink: 0 },
+  input: {
+    flex: 1,
+    width: "100%",
+    border: "none",
+    outline: "none",
+    borderRadius: 0,
+    background: "transparent",
+    boxShadow: "none",
+    padding: "11px 8px",
+    font: "inherit",
+    fontSize: 15,
+    fontWeight: 600,
+    color: "#243318",
+    cursor: "pointer",
+    colorScheme: "light",
+  },
+  arrow: {
+    alignSelf: "flex-end",
+    display: "grid",
+    placeItems: "center",
+    height: 46,
+    color: "#8aa064",
+    fontSize: 14,
+  },
+  actions: { display: "flex", alignItems: "center", gap: 8, marginLeft: "auto" },
+  applyBtn: {
+    border: "none",
+    background: "#4c6824",
+    color: "#fff",
+    fontWeight: 700,
+    fontSize: 15,
+    padding: "12px 22px",
+    borderRadius: 12,
+    cursor: "pointer",
+    whiteSpace: "nowrap",
+    boxShadow: "0 4px 12px rgba(76,104,36,0.3)",
+  },
+  resetBtn: {
+    border: "1.5px solid #d3e0bf",
+    background: "#fff",
+    color: "#5d7340",
+    fontWeight: 600,
+    fontSize: 15,
+    padding: "12px 18px",
+    borderRadius: 12,
+    cursor: "pointer",
+  },
+  note: {
+    margin: "0 0 16px",
+    padding: "10px 14px",
+    fontSize: 14,
+    lineHeight: 1.5,
+    color: "#5d6b49",
+    background: "#fffbea",
+    borderLeft: "4px solid #e2b93b",
+    borderRadius: 8,
+  },
+  grid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+    gap: 16,
+  },
+  card: {
+    display: "flex",
+    alignItems: "center",
+    gap: 16,
+    minWidth: 0,
+    padding: 18,
+    background: "linear-gradient(135deg, #f7faf2 0%, #eef4e6 100%)",
+    border: "1px solid #e3ebd6",
+    borderRadius: 16,
+  },
+  cardIcon: {
+    display: "grid",
+    placeItems: "center",
+    width: 52,
+    height: 52,
+    flex: "0 0 52px",
+    borderRadius: 14,
+    background: "#4c6824",
+    color: "#fff",
+    fontSize: 22,
+    border: "none",
+  },
+  cardLabel: {
+    margin: "0 0 2px",
+    fontWeight: 700,
+    letterSpacing: "0.04em",
+    textTransform: "uppercase",
+    color: "#5d7340",
+  },
+  cardValue: { display: "block", lineHeight: 1.15, color: "#243318" },
+  cardUnit: { fontSize: "0.55em", fontStyle: "normal", fontWeight: 600, color: "#6f8250" },
+  cardNote: { display: "block", marginTop: 2, color: "#7a8866" },
+};
 // Helpers for tutorial positioning
 const getRect = (el) => (el ? el.getBoundingClientRect() : null);
 
@@ -155,6 +340,7 @@ const CROP_API_URL = "https://cropguide-api.onrender.com";
 
 // Wait this long after the last sensor change before calling the API
 const RECOMMENDATION_DEBOUNCE_MS = 1500;
+const SENSOR_TIMEOUT_MS = 30000; // use 20000 for 20 seconds
 
 const inRange = (value, [min, max]) => {
   const num = parseFloat(value);
@@ -187,6 +373,20 @@ export default function UserDash() {
   const [sensorData, setSensorData] = useState({ temperature: null, humidity: null, ph: null, timestamp: null });
   const [showDeviceTutorial, setShowDeviceTutorial] = useState(false);
 
+  const [lastSensorUpdate, setLastSensorUpdate] = useState(null);
+const [nowTick, setNowTick] = useState(Date.now());
+const firstSnapshotRef = useRef(true);
+
+// Re-check every second so the badge flips to Inactive on its own
+useEffect(() => {
+  const id = setInterval(() => setNowTick(Date.now()), 1000);
+  return () => clearInterval(id);
+}, []);
+
+const sensorActive =
+  lastSensorUpdate != null && nowTick - lastSensorUpdate < SENSOR_TIMEOUT_MS;
+const secondsSinceUpdate =
+  lastSensorUpdate != null ? Math.floor((nowTick - lastSensorUpdate) / 1000) : null;
   // true once the Firebase sign-in has finished; other effects wait for this
   const [authReady, setAuthReady] = useState(false);
 
@@ -232,11 +432,17 @@ export default function UserDash() {
           }
 
           setSensorData({
+            
             temperature: flatTemp ?? histTemp ?? null,
             humidity: flatHum ?? histHum ?? null,
             ph: flatPh ?? histPh ?? null,
             timestamp: flatTs ?? histTs ?? null,
           });
+          if (firstSnapshotRef.current) {
+  firstSnapshotRef.current = false;
+} else {
+  setLastSensorUpdate(Date.now());
+}
         });
       } catch (e) {
         console.error("Realtime setup failed:", e);
@@ -561,6 +767,28 @@ export default function UserDash() {
     setAppliedDateRange({ from: filterFrom, to: filterTo });
   };
 
+  const toInputDate = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+const applyPreset = (type) => {
+  const today = new Date();
+  let from;
+  if (type === "month") from = new Date(today.getFullYear(), today.getMonth(), 1);
+  else if (type === "30") from = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29);
+  else from = new Date(today.getFullYear(), 0, 1);
+  const f = toInputDate(from);
+  const t = toInputDate(today);
+  setFilterFrom(f);
+  setFilterTo(t);
+  setAppliedDateRange({ from: f, to: t });
+};
+
+const handleResetFilters = () => {
+  setFilterFrom("");
+  setFilterTo("");
+  setAppliedDateRange(null);
+};
+
   const harvestSummary = useMemo(() => {
     const from = appliedDateRange ? new Date(`${appliedDateRange.from}T00:00:00`) : null;
     const to = appliedDateRange ? new Date(`${appliedDateRange.to}T23:59:59.999`) : null;
@@ -871,13 +1099,30 @@ export default function UserDash() {
           </div>
 
           <div className="userdash-recommendation-content" ref={recommendationsRef}>
-            <div className="recommendation-heading">
-              <FaSeedling aria-hidden="true" />
-              <div className="recommendation-heading-copy">
-                <h2>Top 3 Recommended Crops</h2>
-                <p className="recommendation-caption">Based on current temperature, humidity and soil pH</p>
-              </div>
-            </div>
+          <div className="recommendation-heading">
+
+  <FaSeedling aria-hidden="true" />
+  <div className="recommendation-header" style={{display:"flex", justifyContent:"space-between",width:"100%", alignItems:"center"}}>
+  <div className="recommendation-heading-copy">
+    <h2>Top 3 Recommended Crops</h2>
+    <p className="recommendation-caption">Based on current temperature, humidity and soil pH</p>
+    
+  </div>
+    <div
+    className={`sensor-status ${sensorActive ? "is-active" : "is-inactive"}`}
+    role="status"
+    aria-live="polite"
+    title={
+      secondsSinceUpdate != null
+        ? `Last reading ${secondsSinceUpdate}s ago`
+        : "No live reading received yet"
+    }
+  >
+    <span className="sensor-status-dot" aria-hidden="true" />
+    <span>{sensorActive ? "Sensor Active" : "Sensor Inactive"}</span>
+  </div>
+  </div>
+</div>
             <div className="sensor-box" aria-label="Current field sensor readings">
               <div className="sensor-box-item">
                 <FaThermometerHalf aria-hidden="true" />
@@ -966,49 +1211,105 @@ export default function UserDash() {
             )}
           </div>
 
-          <section className="harvest-summary" aria-labelledby="harvest-summary-title">
-            <h2 id="harvest-summary-title"><FaSeedling aria-hidden="true" /> Harvest Summary</h2>
-            <form className="harvest-summary-filter" ref={filterRef} onSubmit={handleApplyFilters}>
-              <label htmlFor="harvest-filter-from">From date</label>
-              <input
-                id="harvest-filter-from"
-                type="date"
-                value={filterFrom}
-                max={filterTo || undefined}
-                onChange={(event) => setFilterFrom(event.target.value)}
-                required
-              />
-              <label htmlFor="harvest-filter-to">To date</label>
-              <input
-                id="harvest-filter-to"
-                type="date"
-                value={filterTo}
-                min={filterFrom || undefined}
-                onChange={(event) => setFilterTo(event.target.value)}
-                required
-              />
-              <button className="dashboard-filter-button" type="submit">Apply Filters</button>
-            </form>
-            {appliedDateRange && (
-              <p className="harvest-summary-range-note">
-                Selected Range Total includes all harvests in the date range. Monthly and yearly totals are limited to the To date’s month and year.
-              </p>
-            )}
-            <div className="harvest-summary-grid">
-              <article className="harvest-summary-item">
-                <span className="harvest-summary-icon"><FaSun aria-hidden="true" /></span>
-                <div><p>{appliedDateRange ? "Selected Range Total" : "Daily Total"}</p><strong>{(appliedDateRange ? harvestSummary.rangeTotal : harvestSummary.daily).toLocaleString(undefined, { maximumFractionDigits: 1 })} kg</strong><small>{appliedDateRange ? `${appliedDateRange.from} to ${appliedDateRange.to}` : "Harvested today"}</small></div>
-              </article>
-              <article className="harvest-summary-item">
-                <span className="harvest-summary-icon"><FaCalendarAlt aria-hidden="true" /></span>
-                <div><p>Monthly Total</p><strong>{harvestSummary.monthly.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg</strong><small>{appliedDateRange ? `Through ${appliedDateRange.to}` : "This month"}</small></div>
-              </article>
-              <article className="harvest-summary-item">
-                <span className="harvest-summary-icon"><FaChartBar aria-hidden="true" /></span>
-                <div><p>Yearly Total</p><strong>{harvestSummary.yearly.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg</strong><small>{appliedDateRange ? `Through ${appliedDateRange.to}` : "This year"}</small></div>
-              </article>
-            </div>
-          </section>
+      <section style={hs.section} aria-labelledby="harvest-summary-title">
+  <div style={hs.header}>
+    <h2 id="harvest-summary-title" style={hs.title}>
+      <span style={hs.titleIcon}><FaSeedling aria-hidden="true" /></span>
+      Harvest Summary
+    </h2>
+    <div style={hs.presets} role="group" aria-label="Quick date ranges">
+      <button type="button" style={hs.preset} onClick={() => applyPreset("month")}>This month</button>
+      <button type="button" style={hs.preset} onClick={() => applyPreset("30")}>Last 30 days</button>
+      <button type="button" style={hs.preset} onClick={() => applyPreset("year")}>This year</button>
+    </div>
+  </div>
+
+  <form ref={filterRef} style={hs.form} onSubmit={handleApplyFilters}>
+    <div style={hs.field}>
+      <label htmlFor="harvest-filter-from" style={hs.label}>From</label>
+      <div style={hs.inputWrap}>
+        <FaCalendarAlt aria-hidden="true" style={hs.inputIcon} />
+        <input
+          id="harvest-filter-from"
+          type="date"
+          style={hs.input}
+          value={filterFrom}
+          max={filterTo || undefined}
+          onChange={(e) => setFilterFrom(e.target.value)}
+          onClick={(e) => e.target.showPicker?.()}
+          required
+        />
+      </div>
+    </div>
+
+    <span style={hs.arrow} aria-hidden="true"><FaArrowRight /></span>
+
+    <div style={hs.field}>
+      <label htmlFor="harvest-filter-to" style={hs.label}>To</label>
+      <div style={hs.inputWrap}>
+        <FaCalendarAlt aria-hidden="true" style={hs.inputIcon} />
+        <input
+          id="harvest-filter-to"
+          type="date"
+          style={hs.input}
+          value={filterTo}
+          min={filterFrom || undefined}
+          onChange={(e) => setFilterTo(e.target.value)}
+          onClick={(e) => e.target.showPicker?.()}
+          required
+        />
+      </div>
+    </div>
+
+    <div style={hs.actions}>
+      <button type="submit" style={hs.applyBtn}>Apply Filters</button>
+      {appliedDateRange && (
+        <button type="button" style={hs.resetBtn} onClick={handleResetFilters}>Reset</button>
+      )}
+    </div>
+  </form>
+
+  {appliedDateRange && (
+    <p style={hs.note}>
+      Selected Range Total includes all harvests in the date range. Monthly and yearly totals are limited to the To date’s month and year.
+    </p>
+  )}
+
+  <div style={hs.grid}>
+    {[
+      {
+        icon: <FaSun aria-hidden="true" />,
+        label: appliedDateRange ? "Selected Range Total" : "Daily Total",
+        value: appliedDateRange ? harvestSummary.rangeTotal : harvestSummary.daily,
+        note: appliedDateRange ? `${appliedDateRange.from} to ${appliedDateRange.to}` : "Harvested today",
+      },
+      {
+        icon: <FaCalendarAlt aria-hidden="true" />,
+        label: "Monthly Total",
+        value: harvestSummary.monthly,
+        note: appliedDateRange ? `Through ${appliedDateRange.to}` : "This month",
+      },
+      {
+        icon: <FaChartBar aria-hidden="true" />,
+        label: "Yearly Total",
+        value: harvestSummary.yearly,
+        note: appliedDateRange ? `Through ${appliedDateRange.to}` : "This year",
+      },
+    ].map((item) => (
+      <article key={item.label} style={hs.card}>
+        <span style={hs.cardIcon}>{item.icon}</span>
+        <div>
+          <p style={hs.cardLabel}>{item.label}</p>
+          <strong style={hs.cardValue}>
+            {item.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}
+            <em style={hs.cardUnit}> kg</em>
+          </strong>
+          <small style={hs.cardNote}>{item.note}</small>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
         </div>
       </div> {/* End userdash-layout */}
       <DeviceTutorialModal
