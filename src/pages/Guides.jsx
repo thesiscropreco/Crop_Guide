@@ -30,6 +30,35 @@ function getCategoryIcon(category) {
   return FaLeaf;
 }
 
+function PdfViewer({ url, title }) {
+  const [useGoogle, setUseGoogle] = useState(false);
+
+  if (!url) {
+    return <p className="pdf-empty">No PDF available for this guide yet.</p>;
+  }
+
+  const src = useGoogle
+    ? `https://docs.google.com/viewer?embedded=true&url=${encodeURIComponent(url)}`
+    : `${url}#toolbar=1&view=FitH`;
+
+  return (
+    <div className="pdf-viewer">
+      <div className="pdf-viewer-bar">
+        <strong>PDF Guide</strong>
+        <div className="pdf-viewer-links">
+          <button type="button" onClick={() => setUseGoogle((v) => !v)}>
+            {useGoogle ? "Use standard viewer" : "Not showing? Try alternate viewer"}
+          </button>
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            Open in new tab ↗
+          </a>
+        </div>
+      </div>
+      <iframe key={src} src={src} title={title} className="pdf-iframe" />
+    </div>
+  );
+}
+
 export default function Guides() {
   const navigate = useNavigate();
 
@@ -41,11 +70,14 @@ export default function Guides() {
     }
   }, [navigate]);
 
+  
+
+
   const [guides, setGuides] = useState([]);
   const [selectedGuide, setSelectedGuide] = useState(null);
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("Vegetables");
-  const [loading, setLoading] = useState(true);
+const [selectedCategory, setSelectedCategory] = useState("All Crops");  
+const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   
   const [currentPage, setCurrentPage] = useState(1);
@@ -73,37 +105,35 @@ export default function Guides() {
       }
     }
     loadGuides();
+
+    
   }, []);
 
-  const preferredCategories = [
-    { label: "All Crops", icon: FaLeaf },
-    { label: "Vegetables", icon: FaLeaf },
-    { label: "Fruits", icon: FaAppleAlt },
-    { label: "Grains", icon: FaSeedling },
-    { label: "Legumes", icon: FaSeedling },
-    { label: "Root Crops", icon: FaCarrot },
-    { label: "Herbs", icon: FaLeaf },
-  ];
+const guideCategories = Array.from(
+  new Set(guides.map((g) => g.category).filter((c) => c && c !== "N/A"))
+).sort((a, b) => a.localeCompare(b));
 
-  const categories = Array.from(
-    new Set([
-      ...preferredCategories.map((item) => item.label),
-      ...guides.map((guide) => guide.category).filter((cat) => cat && cat !== "N/A"),
-    ])
-  );
+const sidebarCategories = [
+  { value: "All Crops", label: "All Crops", icon: FaLeaf },
+  ...guideCategories.map((c) => ({
+    value: c,
+    label: c.split("/")[0].trim(),
+    icon: getCategoryIcon(c),
+  })),
+];
 
-  const filteredGuides = guides.filter((guide) => {
-    const normalizedSearch = search.trim().toLowerCase();
-    const matchesSearch =
-      !normalizedSearch ||
-      guide.title?.toLowerCase().includes(normalizedSearch) ||
-      guide.crop_type?.toLowerCase().includes(normalizedSearch);
+const filteredGuides = guides.filter((guide) => {
+  const normalizedSearch = search.trim().toLowerCase();
+  const matchesSearch =
+    !normalizedSearch ||
+    guide.title?.toLowerCase().includes(normalizedSearch) ||
+    guide.crop_type?.toLowerCase().includes(normalizedSearch);
 
-    const normalizedCategory = selectedCategory === "All Crops" ? "All" : selectedCategory;
-    const matchesCategory = normalizedCategory === "All" || guide.category === selectedCategory;
+  const matchesCategory =
+    selectedCategory === "All Crops" || guide.category === selectedCategory;
 
-    return matchesSearch && matchesCategory;
-  });
+  return matchesSearch && matchesCategory;
+});
 
   const totalPages = Math.ceil(filteredGuides.length / guidesPerPage);
   const indexOfLastGuide = currentPage * guidesPerPage;
@@ -150,24 +180,28 @@ export default function Guides() {
             />
           </label>
           <aside className="guides-sidebar" aria-label="Crop guide filters">
-            <nav className="guides-category-list" aria-label="Crop categories">
-              {preferredCategories.map(({ label, icon: Icon }) => (
-                <button
-                  key={label}
-                  className={`guides-category-button${selectedCategory === label ? " active" : ""}`}
-                  onClick={() => handleFilterChange(search, label)}
-                  aria-pressed={selectedCategory === label}
-                >
-                  <Icon aria-hidden="true" />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </nav>
+       <nav className="guides-category-list" aria-label="Crop categories">
+  {sidebarCategories.map(({ value, label, icon: Icon }) => (
+    <button
+      key={value}
+      className={`guides-category-button${selectedCategory === value ? " active" : ""}`}
+      onClick={() => handleFilterChange(search, value)}
+      aria-pressed={selectedCategory === value}
+    >
+      <Icon aria-hidden="true" />
+      <span>{label}</span>
+    </button>
+  ))}
+</nav>
           </aside>
 
           <main className="guides-main">
             <div className="guides-main-heading">
-              <h2>{selectedCategory === "All" ? "Popular Crops" : selectedCategory}</h2>
+             <h2>
+                {selectedCategory === "All Crops"
+                  ? "Popular Crops"
+                  : selectedCategory.split("/")[0].trim()}
+              </h2>
               <span>{filteredGuides.length} guide{filteredGuides.length !== 1 ? "s" : ""}</span>
             </div>
 
@@ -233,7 +267,7 @@ export default function Guides() {
                       <p>No guides match your current search and category.</p>
                       <button
                         className="reset-filters-btn"
-                        onClick={() => handleFilterChange("", "All")}
+                       onClick={() => handleFilterChange("", "All Crops")}
                       >
                         Reset filters
                       </button>
@@ -286,8 +320,8 @@ export default function Guides() {
       </div>
 
       {selectedGuide && (
-        <div className="guides-modal">
-          <div className="guides-modal-content">
+       <div className="guides-modal" onClick={() => setSelectedGuide(null)}>
+  <div className="guides-modal-content" onClick={(e) => e.stopPropagation()}>
             <button
               className="guides-close-button"
               onClick={() => setSelectedGuide(null)}
@@ -327,36 +361,12 @@ export default function Guides() {
                   : new Date(selectedGuide.createdAt).toLocaleDateString()}
               </p>
             </div>
-    <div className="pdf-actions" style={{backgroundColor:'transparent'}}>
-                <a
-                  href={selectedGuide.pdfURL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pdf-download-btn"
-                >
-                  📄 Open PDF in New Tab
-                </a>
-              
-              </div>
-            <div className="modal-pdf-container">
-              {/* Primary PDF Display using iframe for better compatibility */}
-              <iframe
-                src={selectedGuide.pdfURL}
-                width="100%"
-                height="600"
-                title={`PDF Guide: ${selectedGuide.title}`}
-                className="pdf-iframe"
-              >
-                {/* Fallback for browsers that don't support iframe PDF viewing */}
-                <div className="pdf-fallback-content">
-                  <h4>📄 PDF Viewer Not Supported</h4>
-                  <p>Your browser doesn't support inline PDF viewing.</p>
-                </div>
-              </iframe>
-              
-              {/* Universal fallback button - always visible */}
+   <PdfViewer
+  key={selectedGuide.id}
+  url={selectedGuide.pdfURL}
+  title={`PDF Guide: ${selectedGuide.title}`}
+/>
           
-            </div>
           </div>
         </div>
       )}
