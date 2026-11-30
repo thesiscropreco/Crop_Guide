@@ -1521,3 +1521,199 @@ html body .userdash-layout.userdash-layout .userdash-right-details img {
   0%, 100% { box-shadow: 0 0 0 0 rgba(63, 174, 42, 0.6); }
   50%      { box-shadow: 0 0 0 6px rgba(63, 174, 42, 0); }
 }
+
+/* Top 3 recommended crops - reference card design */
+html body .userdash-layout.userdash-layout .recommendation-heading {
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #dde3d3;
+}
+
+html body .userdash-layout.userdash-layout .recommendation-heading > svg {
+  flex: 0 0 auto;
+  color: #4f755f;
+  font-size: 38px;
+}
+
+html body .userdash-layout.userdash-layout .recommendation-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+html body .userdash-layout.userdash-layout .recommendation-heading-copy h2 {
+  color: #52705a;
+  font-size: 34px;
+  line-height: 1;
+}
+
+html body .userdash-layout.userdash-layout .recommendation-caption {
+  color: #9da78f;
+  font-size: 18px;
+}
+
+html body .userdash-layout.userdash-layout .recommendation-results {
+  padding: 18px 0 0;
+}
+
+html body .userdash-layout.userdash-layout .userdash-recommendations-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+html body .userdash-layout.userdash-layout .recommended-crop-button {
+  min-height: 0;
+  padding: 16px 14px 12px;
+  border: 1px solid #c9d2be;
+  border-radius: 16px;
+  background: #fdfdf9;
+  box-shadow: 0 1px 2px rgba(74, 92, 57, 0.06);
+}
+
+html body .userdash-layout.userdash-layout .recommended-crop-main {
+  grid-template-columns: 126px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+html body .userdash-layout.userdash-layout .recommended-crop-button > .recommended-crop-main > img,
+html body .userdash-layout.userdash-layout .recommended-crop-image {
+  width: 126px;
+  height: 126px;
+  border-radius: 12px;
+}
+
+html body .userdash-layout.userdash-layout .recommended-crop-button > .recommended-crop-main > img {
+  object-fit: cover;
+}
+
+html body .userdash-layout.userdash-layout .recommended-crop-image {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #61705a;
+  background: #f3f4ed;
+  box-shadow: inset 0 0 0 1px #ecefe4;
+}
+
+html body .userdash-layout.userdash-layout .recommended-crop-image > svg {
+  color: #a9cf78;
+  font-size: 58px;
+  transform: rotate(-10deg);
+}
+
+html body .userdash-layout.userdash-layout .recommended-crop-image > small {
+  color: #61705a;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+}
+
+html body .userdash-layout.userdash-layout .recommended-crop-copy {
+  gap: 7px;
+}
+
+html body .userdash-layout.userdash-layout .recommended-crop-copy strong {
+  color: #52705a;
+  font-size: 31px;
+  line-height: 1;
+}
+
+html body .userdash-layout.userdash-layout .recommended-crop-copy em {
+  min-width: 138px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: #91a77a;
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+
+html body .userdash-layout.userdash-layout .recommended-crop-copy .crop-condition {
+  width: 100%;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 6px;
+  color: #52705a;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  line-height: 1.05;
+}
+
+html body .userdash-layout.userdash-layout .recommended-crop-copy .crop-condition > svg {
+  color: #91a77a;
+  font-size: 16px;
+}
+
+html body .userdash-layout.userdash-layout .recommended-crop-copy .crop-condition b {
+  color: #52705a;
+  font-weight: 700;
+}
+
+html body .userdash-layout.userdash-layout .recommended-crop-description {
+  min-height: 42px;
+  margin: 2px 0 0;
+  color: #52705a;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-line-clamp: 2;
+}
+
+html body .userdash-layout.userdash-layout .crop-card-action {
+  width: min(72%, 230px);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+  border-radius: 24px;
+  background: #586f4a;
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+@media (max-width: 1250px) {
+  html body .userdash-layout.userdash-layout .recommended-crop-main {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 10px;
+  }
+  html body .userdash-layout.userdash-layout .recommended-crop-button > .recommended-crop-main > img,
+  html body .userdash-layout.userdash-layout .recommended-crop-image {
+    width: 104px;
+    height: 104px;
+  }
+  html body .userdash-layout.userdash-layout .recommended-crop-copy strong {
+    font-size: 25px;
+  }
+}
+
+@media (max-width: 950px) {
+  html body .userdash-layout.userdash-layout .userdash-recommendations-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html body .userdash-layout.userdash-layout .recommendation-heading-copy h2 {
+    font-size: 28px;
+  }
+  html body .userdash-layout.userdash-layout .recommendation-caption {
+    font-size: 15px;
+  }
+  html body .userdash-layout.userdash-layout .recommended-crop-main {
+    grid-template-columns: 126px minmax(0, 1fr);
+  }
+  html body .userdash-layout.userdash-layout .recommended-crop-button > .recommended-crop-main > img,
+  html body .userdash-layout.userdash-layout .recommended-crop-image {
+    width: 126px;
+    height: 126px;
+  }
+}

@@ -178,6 +178,13 @@
   background: #bcc9a9;
 }
 
+.profile-upload-error {
+  margin: 6px 0 0;
+  color: #b42318;
+  font-size: .75rem;
+  text-align: center;
+}
+
 .profile-content-main {
   display: grid;
   min-width: 0;

@@ -1,0 +1,19 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /profile_pictures/{userId}/{fileName} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isValidProfileImage() {
+        return request.resource.size <= 1 * 1024 * 1024
+          && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      }
+
+      allow read: if isOwner();
+      allow create, update: if isOwner() && isValidProfileImage();
+      allow delete: if isOwner();
+    }
+  }
+}

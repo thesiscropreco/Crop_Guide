@@ -39,6 +39,8 @@ export default function Profile() {
   const [editData, setEditData] = useState({});
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [imageUploadError, setImageUploadError] = useState("");
 
   const uid = localStorage.getItem("user_uid");
 
@@ -61,28 +63,56 @@ export default function Profile() {
   };
 
   const handleImageUpload = async (e) => {
-    const file = e.target.files[0];
+    const input = e.target;
+    const file = input.files?.[0];
     if (!file) return;
 
-  
-    const MAX_SIZE_BYTES = 1 * 1024 * 1024; 
-    if (file.size > MAX_SIZE_BYTES) {
-      alert("Please upload an image up to 1MB.");
+    setImageUploadError("");
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setImageUploadError("Choose a JPEG, PNG, or WebP image.");
+      input.value = "";
       return;
     }
 
-    const uniqueName = `${Date.now()}_${file.name}`;
-    const storageRef = ref(storage, `profile_pictures/${uid}/${uniqueName}`);
+    const MAX_SIZE_BYTES = 1 * 1024 * 1024; 
+    if (file.size > MAX_SIZE_BYTES) {
+      setImageUploadError("Please upload an image up to 1 MB.");
+      input.value = "";
+      return;
+    }
 
+    const currentUser = auth.currentUser;
+    if (!currentUser || currentUser.uid !== uid) {
+      setImageUploadError("Your login session has expired. Please log in again and retry.");
+      input.value = "";
+      return;
+    }
+
+    setIsUploadingImage(true);
+    const uniqueName = `${Date.now()}_${file.name}`;
+    const storageRef = ref(storage, `profile_pictures/${currentUser.uid}/${uniqueName}`);
     try {
       await uploadBytes(storageRef, file);
       const url = await getDownloadURL(storageRef);
       setEditData((prev) => ({ ...prev, image: url }));
-      await updateDoc(doc(db, "users", uid), { image: url }); 
-      setUserData((prev) => ({ ...prev, image: url })); 
+      await updateDoc(doc(db, "users", currentUser.uid), { image: url });
+      setUserData((prev) => ({ ...prev, image: url }));
+      input.value = "";
     } catch (error) {
-      alert("Failed to upload image.");
       console.error(error);
+      if (error.code === "storage/unauthorized") {
+        setImageUploadError("Upload not allowed. Check Firebase Storage rules for authenticated users.");
+      } else if (error.code === "storage/canceled") {
+        setImageUploadError("The image upload was canceled.");
+      } else if (error.code === "storage/retry-limit-exceeded") {
+        setImageUploadError("The upload could not complete. Check your connection and try again.");
+      } else {
+        setImageUploadError(`Image upload failed${error.code ? ` (${error.code})` : ""}. Please try again.`);
+      }
+    } finally {
+      input.value = "";
+      setIsUploadingImage(false);
     }
   };
 
@@ -152,7 +182,7 @@ export default function Profile() {
               <input
                 id="profilePicInput"
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 className="profile-file-input"
                 onChange={handleImageUpload}
               />
@@ -166,7 +196,11 @@ export default function Profile() {
             <div className="profile-summary-divider" />
             <p className="profile-summary-meta"><FaCalendarAlt aria-hidden="true" /><span>Date Joined</span><strong>{formatJoinedDate(userData.createdAt)}</strong></p>
             <p className="profile-summary-meta"><FaShieldAlt aria-hidden="true" /><span>Account Status</span><strong className="profile-status"><FaCheck aria-hidden="true" />{userData.status || "Pending"}</strong></p>
-            <label className="profile-picture-button" htmlFor="profilePicInput"><FaEdit aria-hidden="true" />Change Profile Picture</label>
+            <label className="profile-picture-button" htmlFor="profilePicInput">
+              <FaEdit aria-hidden="true" />
+              {isUploadingImage ? "Uploading..." : "Change Profile Picture"}
+            </label>
+            {imageUploadError && <p className="profile-upload-error" role="alert">{imageUploadError}</p>}
           </aside>
 
           <form className="profile-content-main" onSubmit={handleSave}>

@@ -22,41 +22,40 @@ import { db } from "../firebase.js";
 import UserNavbar from "../components/UserNavbar.jsx";
 import FarmBG from "../images/FarmBG.png";
 
-function getCategoryIcon(category) {
-  const normalizedCategory = category.toLowerCase();
-  if (normalizedCategory.includes("fruit")) return FaAppleAlt;
-  if (normalizedCategory.includes("root")) return FaCarrot;
-  if (normalizedCategory.includes("grain") || normalizedCategory.includes("legume")) return FaSeedling;
-  return FaLeaf;
+function normalizeCategory(category) {
+  const normalizedCategory = String(category || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ");
+
+  if (normalizedCategory.includes("vegetable")) return "vegetables";
+  if (normalizedCategory.includes("fruit")) return "fruits";
+  if (normalizedCategory.includes("grain")) return "grains";
+  if (normalizedCategory.includes("legume")) return "legumes";
+  if (normalizedCategory.includes("root")) return "root crops";
+  if (normalizedCategory.includes("herb")) return "herbs";
+
+  const categoryAliases = {
+    vegetable: "vegetables",
+    vegetables: "vegetables",
+    fruit: "fruits",
+    fruits: "fruits",
+    grain: "grains",
+    grains: "grains",
+    legume: "legumes",
+    legumes: "legumes",
+    herb: "herbs",
+    herbs: "herbs",
+    "root crop": "root crops",
+    "root crops": "root crops",
+  };
+
+  return categoryAliases[normalizedCategory] || normalizedCategory;
 }
 
-function PdfViewer({ url, title }) {
-  const [useGoogle, setUseGoogle] = useState(false);
-
-  if (!url) {
-    return <p className="pdf-empty">No PDF available for this guide yet.</p>;
-  }
-
-  const src = useGoogle
-    ? `https://docs.google.com/viewer?embedded=true&url=${encodeURIComponent(url)}`
-    : `${url}#toolbar=1&view=FitH`;
-
-  return (
-    <div className="pdf-viewer">
-      <div className="pdf-viewer-bar">
-        <strong>PDF Guide</strong>
-        <div className="pdf-viewer-links">
-          <button type="button" onClick={() => setUseGoogle((v) => !v)}>
-            {useGoogle ? "Use standard viewer" : "Not showing? Try alternate viewer"}
-          </button>
-          <a href={url} target="_blank" rel="noopener noreferrer">
-            Open in new tab ↗
-          </a>
-        </div>
-      </div>
-      <iframe key={src} src={src} title={title} className="pdf-iframe" />
-    </div>
-  );
+function normalizeCropName(name) {
+  return String(name || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
 export default function Guides() {
@@ -70,14 +69,11 @@ export default function Guides() {
     }
   }, [navigate]);
 
-  
-
-
   const [guides, setGuides] = useState([]);
   const [selectedGuide, setSelectedGuide] = useState(null);
   const [search, setSearch] = useState("");
-const [selectedCategory, setSelectedCategory] = useState("All Crops");  
-const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState("Vegetables");
+  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   
   const [currentPage, setCurrentPage] = useState(1);
@@ -86,13 +82,42 @@ const [loading, setLoading] = useState(true);
   useEffect(() => {
     async function loadGuides() {
       try {
-        const snap = await getDocs(collection(db, "guide_data"));
-        const data = snap.docs.map((d) => {
-          const payload = d.data();
+        const [guidesSnapshot, cropNamesSnapshot] = await Promise.all([
+          getDocs(collection(db, "guide_data")),
+          getDocs(collection(db, "crop_name")),
+        ]);
+        const cropCategories = new Map(
+          cropNamesSnapshot.docs.map((document) => {
+            const crop = document.data();
+            return [
+              normalizeCropName(crop.crop_name),
+              normalizeCategory(crop.crop_type_name),
+            ];
+          })
+        );
+        const data = guidesSnapshot.docs.map((document) => {
+          const payload = document.data();
+          const categoryFields = [
+            payload.category,
+            payload.crop_category,
+            payload.cropCategory,
+            payload.crop_type_name,
+            payload.cropType,
+            payload.crop_type,
+          ];
+          const category = categoryFields
+            .map(normalizeCategory)
+            .find((value) =>
+              ["vegetables", "fruits", "grains", "legumes", "root crops", "herbs"].includes(value)
+            );
+          const cropCategory =
+            cropCategories.get(normalizeCropName(payload.title)) ||
+            cropCategories.get(normalizeCropName(payload.crop_type));
+
           return {
-            id: d.id,
+            id: document.id,
             ...payload,
-            category: payload.category || "N/A",
+            category: category || cropCategory || payload.category || "N/A",
           };
         });
         setGuides(data);
@@ -105,35 +130,31 @@ const [loading, setLoading] = useState(true);
       }
     }
     loadGuides();
-
-    
   }, []);
 
-const guideCategories = Array.from(
-  new Set(guides.map((g) => g.category).filter((c) => c && c !== "N/A"))
-).sort((a, b) => a.localeCompare(b));
+  const preferredCategories = [
+    { label: "All Crops", icon: FaLeaf },
+    { label: "Vegetables", icon: FaLeaf },
+    { label: "Fruits", icon: FaAppleAlt },
+    { label: "Grains", icon: FaSeedling },
+    { label: "Legumes", icon: FaSeedling },
+    { label: "Root Crops", icon: FaCarrot },
+    { label: "Herbs", icon: FaLeaf },
+  ];
 
-const sidebarCategories = [
-  { value: "All Crops", label: "All Crops", icon: FaLeaf },
-  ...guideCategories.map((c) => ({
-    value: c,
-    label: c.split("/")[0].trim(),
-    icon: getCategoryIcon(c),
-  })),
-];
+  const filteredGuides = guides.filter((guide) => {
+    const normalizedSearch = search.trim().toLowerCase();
+    const matchesSearch =
+      !normalizedSearch ||
+      guide.title?.toLowerCase().includes(normalizedSearch) ||
+      guide.crop_type?.toLowerCase().includes(normalizedSearch);
 
-const filteredGuides = guides.filter((guide) => {
-  const normalizedSearch = search.trim().toLowerCase();
-  const matchesSearch =
-    !normalizedSearch ||
-    guide.title?.toLowerCase().includes(normalizedSearch) ||
-    guide.crop_type?.toLowerCase().includes(normalizedSearch);
+    const matchesCategory =
+      selectedCategory === "All Crops" ||
+      normalizeCategory(guide.category) === normalizeCategory(selectedCategory);
 
-  const matchesCategory =
-    selectedCategory === "All Crops" || guide.category === selectedCategory;
-
-  return matchesSearch && matchesCategory;
-});
+    return matchesSearch && matchesCategory;
+  });
 
   const totalPages = Math.ceil(filteredGuides.length / guidesPerPage);
   const indexOfLastGuide = currentPage * guidesPerPage;
@@ -180,28 +201,24 @@ const filteredGuides = guides.filter((guide) => {
             />
           </label>
           <aside className="guides-sidebar" aria-label="Crop guide filters">
-       <nav className="guides-category-list" aria-label="Crop categories">
-  {sidebarCategories.map(({ value, label, icon: Icon }) => (
-    <button
-      key={value}
-      className={`guides-category-button${selectedCategory === value ? " active" : ""}`}
-      onClick={() => handleFilterChange(search, value)}
-      aria-pressed={selectedCategory === value}
-    >
-      <Icon aria-hidden="true" />
-      <span>{label}</span>
-    </button>
-  ))}
-</nav>
+            <nav className="guides-category-list" aria-label="Crop categories">
+              {preferredCategories.map(({ label, icon }) => (
+                <button
+                  key={label}
+                  className={`guides-category-button${selectedCategory === label ? " active" : ""}`}
+                  onClick={() => handleFilterChange(search, label)}
+                  aria-pressed={selectedCategory === label}
+                >
+                  {React.createElement(icon, { "aria-hidden": true })}
+                  <span>{label}</span>
+                </button>
+              ))}
+            </nav>
           </aside>
 
           <main className="guides-main">
             <div className="guides-main-heading">
-             <h2>
-                {selectedCategory === "All Crops"
-                  ? "Popular Crops"
-                  : selectedCategory.split("/")[0].trim()}
-              </h2>
+              <h2>{selectedCategory === "All Crops" ? "Popular Crops" : selectedCategory}</h2>
               <span>{filteredGuides.length} guide{filteredGuides.length !== 1 ? "s" : ""}</span>
             </div>
 
@@ -267,7 +284,7 @@ const filteredGuides = guides.filter((guide) => {
                       <p>No guides match your current search and category.</p>
                       <button
                         className="reset-filters-btn"
-                       onClick={() => handleFilterChange("", "All Crops")}
+                        onClick={() => handleFilterChange("", "All Crops")}
                       >
                         Reset filters
                       </button>
@@ -320,8 +337,8 @@ const filteredGuides = guides.filter((guide) => {
       </div>
 
       {selectedGuide && (
-       <div className="guides-modal" onClick={() => setSelectedGuide(null)}>
-  <div className="guides-modal-content" onClick={(e) => e.stopPropagation()}>
+        <div className="guides-modal">
+          <div className="guides-modal-content">
             <button
               className="guides-close-button"
               onClick={() => setSelectedGuide(null)}
@@ -361,12 +378,36 @@ const filteredGuides = guides.filter((guide) => {
                   : new Date(selectedGuide.createdAt).toLocaleDateString()}
               </p>
             </div>
-   <PdfViewer
-  key={selectedGuide.id}
-  url={selectedGuide.pdfURL}
-  title={`PDF Guide: ${selectedGuide.title}`}
-/>
+    <div className="pdf-actions" style={{backgroundColor:'transparent'}}>
+                <a
+                  href={selectedGuide.pdfURL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pdf-download-btn"
+                >
+                  📄 Open PDF in New Tab
+                </a>
+              
+              </div>
+            <div className="modal-pdf-container">
+              {/* Primary PDF Display using iframe for better compatibility */}
+              <iframe
+                src={selectedGuide.pdfURL}
+                width="100%"
+                height="600"
+                title={`PDF Guide: ${selectedGuide.title}`}
+                className="pdf-iframe"
+              >
+                {/* Fallback for browsers that don't support iframe PDF viewing */}
+                <div className="pdf-fallback-content">
+                  <h4>📄 PDF Viewer Not Supported</h4>
+                  <p>Your browser doesn't support inline PDF viewing.</p>
+                </div>
+              </iframe>
+              
+              {/* Universal fallback button - always visible */}
           
+            </div>
           </div>
         </div>
       )}

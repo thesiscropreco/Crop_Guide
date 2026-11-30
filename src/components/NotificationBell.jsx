@@ -18,6 +18,24 @@ function formatTime(date) {
     : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
+// Full-screen overlay positioning is set inline so no parent CSS can break it
+const overlayStyle = {
+  position: "fixed",
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  width: "100vw",
+  height: "100vh",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  background: "rgba(0, 0, 0, 0.5)",
+  zIndex: 100000,
+  padding: 16,
+  boxSizing: "border-box",
+};
+
 export function NotificationBell() {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [notifPosition, setNotifPosition] = useState(null);
@@ -107,7 +125,7 @@ export function NotificationBell() {
     return true;
   };
 
-  // Check for scheduled notifications every minute
+  // Check for scheduled notifications every second
   useEffect(() => {
     const checkAndNotifyCustom = () => {
       const now = new Date();
@@ -154,7 +172,7 @@ export function NotificationBell() {
           >
             <div className="userdash-notif-header">
               <strong className="userdash-notif-title">Notifications</strong>
-              <div style={{ display: 'flex', gap: '8px' }}>
+              <div style={{ display: "flex", gap: "8px" }}>
                 <button
                   className="userdash-notif-set-time"
                   onClick={(e) => {
@@ -185,11 +203,21 @@ export function NotificationBell() {
                   <h3 className="userdash-notif-confirm-title">Clear all notifications?</h3>
                   <p className="userdash-notif-confirm-desc">This action cannot be undone.</p>
                   <div className="userdash-notif-confirm-btns">
-                    <button className="userdash-notif-confirm-btn-yes" onClick={() => {
-                      clearNotifications();
+                    <button
+                      className="userdash-notif-confirm-btn-yes"
+                      onClick={() => {
+                        clearNotifications();
                         setShowConfirm(false);
-                    }}>Yes, Clear</button>
-                    <button className="userdash-notif-confirm-btn-cancel" onClick={() => setShowConfirm(false)}>Cancel</button>
+                      }}
+                    >
+                      Yes, Clear
+                    </button>
+                    <button
+                      className="userdash-notif-confirm-btn-cancel"
+                      onClick={() => setShowConfirm(false)}
+                    >
+                      Cancel
+                    </button>
                   </div>
                 </div>
               </div>
@@ -210,9 +238,20 @@ export function NotificationBell() {
         )}
       </div>
 
-      {showSetTimeModal && (
-        <div className="set-time-modal-overlay">
-          <div className="set-time-modal">
+      {/* Rendered in document.body so the dashboard header can't clip or cover it */}
+      {showSetTimeModal && createPortal(
+        <div
+          className="set-time-modal-overlay"
+          style={overlayStyle}
+          onClick={() => setShowSetTimeModal(false)}
+        >
+          <div
+            className="set-time-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Set Custom Reminder"
+            onClick={(e) => e.stopPropagation()}
+          >
             <h3>Set Custom Reminder</h3>
             <label>Title:</label>
             <input
@@ -239,7 +278,8 @@ export function NotificationBell() {
               <button onClick={() => setShowSetTimeModal(false)}>Cancel</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
