@@ -43,7 +43,7 @@ function ManualGuide() {
 
   const chapters = [
   {
-    title: "Homepage",
+    title: "Landing Page",
     image: Landingpage1,
     description: "This is the main entry point of the platform, where users can learn about the website and its purpose. (Ito ang pangunahing pahina ng platform kung saan maaaring malaman ng mga user ang tungkol sa website at layunin nito.)",
     button: "Start",

@@ -1,12 +1,11 @@
 import React, { useState } from "react";
 import "../css/Register.css";
 import { Link, useNavigate } from "react-router-dom";
-import { FaEnvelope, FaEye, FaEyeSlash, FaImage, FaLock, FaMapMarkerAlt, FaPhone, FaUser, FaUsers } from "react-icons/fa";
+import { FaEnvelope, FaEye, FaEyeSlash, FaLock, FaMapMarkerAlt, FaPhone, FaUser, FaUsers } from "react-icons/fa";
 
-import { auth, db, storage } from "../firebase.js";
+import { auth, db } from "../firebase.js";
 import { createUserWithEmailAndPassword, deleteUser } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 
 import logo from "../images/soflogo.png";
 
@@ -32,7 +31,6 @@ export default function Register() {
   const [modalAcceptedPrivacy, setModalAcceptedPrivacy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [selectedProofPhoto, setSelectedProofPhoto] = useState(null);
   const [isRegistering, setIsRegistering] = useState(false);
 
   // Only allow numbers in mobile input
@@ -45,32 +43,6 @@ export default function Register() {
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
     setErrorMsg("");
-  };
-
-  const handleProofPhotoChange = (e) => {
-    const file = e.target.files?.[0] || null;
-    setErrorMsg("");
-
-    if (!file) {
-      setSelectedProofPhoto(null);
-      return;
-    }
-
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setSelectedProofPhoto(null);
-      e.target.value = "";
-      setErrorMsg("Please choose an image file for your proof photo.");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setSelectedProofPhoto(null);
-      e.target.value = "";
-      setErrorMsg("Proof photo must be 5 MB or smaller.");
-      return;
-    }
-
-    setSelectedProofPhoto(file);
   };
 
   // Validation helpers
@@ -435,20 +407,7 @@ export default function Register() {
                     {showConfirmPassword ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
                   </button>
                 </label>
-                <label className="register-document-field">
-                  <FaImage aria-hidden="true" />
-                  <span>
-                    {selectedProofPhoto
-                      ? selectedProofPhoto.name
-                      : "Upload proof photo (JPG, PNG, WEBP - max 5 MB)"}
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handleProofPhotoChange}
-                    aria-label="Upload proof photo"
-                  />
-                </label>
+                
               </div>
 
               <div className="register-consent">
